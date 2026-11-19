@@ -1,0 +1,498 @@
+[
+  {
+    "id": "casual_01",
+    "name": "Boy in Beige Hoodie",
+    "description": "Cozy beige hoodie with light denim & backpack",
+    "gender": "boy",
+    "image": "/characters/casual_01.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_02",
+    "name": "Girl in Olive Knit",
+    "description": "Olive sweater with coffee cup & cream trousers",
+    "gender": "girl",
+    "image": "/characters/casual_02.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_03",
+    "name": "Boy in Denim Jacket",
+    "description": "Classic jean jacket, white tee & brown backpack",
+    "gender": "boy",
+    "image": "/characters/casual_03.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_04",
+    "name": "Girl with Glasses & Book",
+    "description": "Round spectacles, white cardigan & book",
+    "gender": "girl",
+    "image": "/characters/casual_04.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_05",
+    "name": "Boy in Olive Hoodie",
+    "description": "Olive green hoodie with backpack & dark cargo",
+    "gender": "boy",
+    "image": "/characters/casual_05.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_06",
+    "name": "Girl in Pink Knit",
+    "description": "Warm pink sweater, high bun & white skirt",
+    "gender": "girl",
+    "image": "/characters/casual_06.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_07",
+    "name": "Boy in Plaid Flannel",
+    "description": "Brown checkered flannel with messenger bag",
+    "gender": "boy",
+    "image": "/characters/casual_07.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_08",
+    "name": "Girl in Lavender Hoodie",
+    "description": "Pastel purple oversized hoodie with drink",
+    "gender": "girl",
+    "image": "/characters/casual_08.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_09",
+    "name": "Boy in Varsity Jacket",
+    "description": "Navy varsity bomber with letter B patch",
+    "gender": "boy",
+    "image": "/characters/casual_09.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_10",
+    "name": "Girl in Cream Knit",
+    "description": "Chunky cream knit with olive cargo pants",
+    "gender": "girl",
+    "image": "/characters/casual_10.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_11",
+    "name": "Boy in Oxford Shirt",
+    "description": "Sky blue button-down shirt with black pants",
+    "gender": "boy",
+    "image": "/characters/casual_11.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_12",
+    "name": "Girl in Pink Sweatshirt",
+    "description": "Baby pink hoodie with high ponytail",
+    "gender": "girl",
+    "image": "/characters/casual_12.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_13",
+    "name": "Boy with Headphones",
+    "description": "Sage green crewneck with neck headphones",
+    "gender": "boy",
+    "image": "/characters/casual_13.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_14",
+    "name": "Girl in Striped Knit",
+    "description": "Blue & white striped sweater with book",
+    "gender": "girl",
+    "image": "/characters/casual_14.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_15",
+    "name": "Boy in Dual-Tone Sweatshirt",
+    "description": "Cream & black minimal sweater with cargo",
+    "gender": "boy",
+    "image": "/characters/casual_15.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_16",
+    "name": "Girl in Dark Cardigan",
+    "description": "Black cardigan, white wide-leg trousers",
+    "gender": "girl",
+    "image": "/characters/casual_16.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_17",
+    "name": "Boy in Minimal Black Hoodie",
+    "description": "Monochrome dark hoodie with sunglasses",
+    "gender": "boy",
+    "image": "/characters/casual_17.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "casual_18",
+    "name": "Girl with Sunglasses",
+    "description": "Fitted black top, cargo trousers & shades",
+    "gender": "girl",
+    "image": "/characters/casual_18.png",
+    "category": "Casual & College"
+  },
+  {
+    "id": "ethnic_01",
+    "name": "Boy in White Kurta & Navy Vest",
+    "description": "White cotton kurta pajama with navy Nehru vest",
+    "gender": "boy",
+    "image": "/characters/ethnic_01.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_02",
+    "name": "Girl in Floral Cream Suit",
+    "description": "Cream printed salwar kameez with pink dupatta",
+    "gender": "girl",
+    "image": "/characters/ethnic_02.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_03",
+    "name": "Boy in Black Kurta & White Shawl",
+    "description": "Black festive kurta with draped white scarf",
+    "gender": "boy",
+    "image": "/characters/ethnic_03.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_04",
+    "name": "Girl in Emerald Green Anarkali",
+    "description": "Rich emerald green embroidered suit with dupatta",
+    "gender": "girl",
+    "image": "/characters/ethnic_04.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_05",
+    "name": "Boy in Maroon Embroidered Vest",
+    "description": "Cream silk kurta with maroon brocade waistcoat",
+    "gender": "boy",
+    "image": "/characters/ethnic_05.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_06",
+    "name": "Girl in Royal Purple Salwar Suit",
+    "description": "Intricate violet-purple salwar kameez with bag",
+    "gender": "girl",
+    "image": "/characters/ethnic_06.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_07",
+    "name": "Boy in Sky Blue Linen Kurta",
+    "description": "Light sky blue short kurta with white pyjama",
+    "gender": "boy",
+    "image": "/characters/ethnic_07.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_08",
+    "name": "Girl in Baby Pink Salwar Suit",
+    "description": "Pastel pink embellished festive suit with dupatta",
+    "gender": "girl",
+    "image": "/characters/ethnic_08.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_09",
+    "name": "Boy in Charcoal Kurta & Scarf",
+    "description": "Charcoal grey kurta with beige tasseled shawl",
+    "gender": "boy",
+    "image": "/characters/ethnic_09.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_10",
+    "name": "Girl in Haldi Mustard Yellow Suit",
+    "description": "Bright festive yellow printed salwar suit",
+    "gender": "girl",
+    "image": "/characters/ethnic_10.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_11",
+    "name": "Boy in Forest Green Vest",
+    "description": "Classic cream kurta pajama with olive waistcoat",
+    "gender": "boy",
+    "image": "/characters/ethnic_11.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_12",
+    "name": "Girl in Powder Blue Embroidered Suit",
+    "description": "Powder blue festive suit with white embroidery",
+    "gender": "girl",
+    "image": "/characters/ethnic_12.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_13",
+    "name": "Boy in Rust Orange Kurta",
+    "description": "Warm rust terracotta cotton kurta with backpack",
+    "gender": "boy",
+    "image": "/characters/ethnic_13.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_14",
+    "name": "Girl in Mint Green Salwar Suit",
+    "description": "Pastel mint green festive suit with blonde hair",
+    "gender": "girl",
+    "image": "/characters/ethnic_14.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_15",
+    "name": "Boy in Midnight Navy Kurta",
+    "description": "Deep navy blue linen kurta with shoulder bag",
+    "gender": "boy",
+    "image": "/characters/ethnic_15.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_16",
+    "name": "Girl in Lilac Lavender Salwar Suit",
+    "description": "Soft lilac lavender festive suit with book",
+    "gender": "girl",
+    "image": "/characters/ethnic_16.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_17",
+    "name": "Boy in Classic Navy Waistcoat",
+    "description": "White kurta with formal navy Nehru vest",
+    "gender": "boy",
+    "image": "/characters/ethnic_17.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_18",
+    "name": "Girl in Peach Blossom Suit",
+    "description": "Peach blossom embroidered salwar kameez",
+    "gender": "girl",
+    "image": "/characters/ethnic_18.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_19",
+    "name": "Boy in Off-White Kurta & Shawl",
+    "description": "Traditional cream kurta with striped scarf",
+    "gender": "boy",
+    "image": "/characters/ethnic_19.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_20",
+    "name": "Girl in Black & Gold Zari Suit",
+    "description": "Glamorous black festive suit with golden zari",
+    "gender": "girl",
+    "image": "/characters/ethnic_20.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_21",
+    "name": "Boy in Sage Green Kurta",
+    "description": "Pastel sage green cotton kurta pajama",
+    "gender": "boy",
+    "image": "/characters/ethnic_21.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_22",
+    "name": "Girl in Peach Orange Floral Suit",
+    "description": "Warm peach floral suit with golden hair",
+    "gender": "girl",
+    "image": "/characters/ethnic_22.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_23",
+    "name": "Boy in Jet Black Kurta & Khaki Shawl",
+    "description": "Jet black tailored kurta with neutral shawl",
+    "gender": "boy",
+    "image": "/characters/ethnic_23.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "ethnic_24",
+    "name": "Girl in Teal Green Festive Suit",
+    "description": "Deep teal blue-green embellished salwar kameez",
+    "gender": "girl",
+    "image": "/characters/ethnic_24.png",
+    "category": "Traditional & Festive"
+  },
+  {
+    "id": "stylish_01",
+    "name": "Curly Boy in Black Shirt & Grey Pants",
+    "description": "Wavy brown curls, black open shirt with white tee",
+    "gender": "boy",
+    "image": "/characters/stylish_01.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_02",
+    "name": "Boy in Beige Polo & Brown Trousers",
+    "description": "Soft wavy brown hair, classic knitted polo",
+    "gender": "boy",
+    "image": "/characters/stylish_02.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_03",
+    "name": "Boy in Black Polo & Cream Trousers",
+    "description": "Textured curly black hair, tailored black polo",
+    "gender": "boy",
+    "image": "/characters/stylish_03.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_04",
+    "name": "Boy in Brown Shirt & White Trousers",
+    "description": "Brown button-down shirt with pleated cream trousers",
+    "gender": "boy",
+    "image": "/characters/stylish_04.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_05",
+    "name": "Boy in All-Black Overshirt Set",
+    "description": "Rich auburn curls, monochrome dark overshirt & trousers",
+    "gender": "boy",
+    "image": "/characters/stylish_05.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_06",
+    "name": "Boy in Olive Overshirt & Cream Cargo",
+    "description": "Dark wavy curls, relaxed olive overshirt & cargo",
+    "gender": "boy",
+    "image": "/characters/stylish_06.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_07",
+    "name": "Boy in Light Blue Shirt & White Trousers",
+    "description": "Textured curly hair, relaxed sky blue button-up",
+    "gender": "boy",
+    "image": "/characters/stylish_07.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_08",
+    "name": "Boy in Beige Knit Polo & Black Trousers",
+    "description": "Dark brown curls, minimalist beige knit polo",
+    "gender": "boy",
+    "image": "/characters/stylish_08.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_09",
+    "name": "Boy in Taupe Shirt & Linen Trousers",
+    "description": "Curly hair, taupe earth-toned button-down shirt",
+    "gender": "boy",
+    "image": "/characters/stylish_09.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "stylish_10",
+    "name": "Boy in Dark Denim Jacket & Olive Cargo",
+    "description": "Textured dark curls, classic jean jacket with cargo",
+    "gender": "boy",
+    "image": "/characters/stylish_10.png",
+    "category": "Stylish & Modern"
+  },
+  {
+    "id": "couple_01",
+    "name": "Sweetheart Couple in Red",
+    "description": "Girl in elegant red dress & boy in red polo",
+    "gender": "couple",
+    "image": "/characters/couple_01.png",
+    "category": "Family & Couples"
+  },
+  {
+    "id": "couple_02",
+    "name": "Festive Couple (Teal & Maroon)",
+    "description": "Woman in teal saree & man in maroon kurta",
+    "gender": "couple",
+    "image": "/characters/couple_02.png",
+    "category": "Family & Couples"
+  },
+  {
+    "id": "couple_03",
+    "name": "Bridal Couple (Red & Sherwani)",
+    "description": "Bride in red saree & groom in cream sherwani",
+    "gender": "couple",
+    "image": "/characters/couple_03.png",
+    "category": "Family & Couples"
+  },
+  {
+    "id": "couple_04",
+    "name": "Royal Couple (Teal & Olive)",
+    "description": "Woman in teal saree & man in olive green sherwani",
+    "gender": "couple",
+    "image": "/characters/couple_04.png",
+    "category": "Family & Couples"
+  },
+  {
+    "id": "couple_05",
+    "name": "Loving Grandparents (Dadi & Dada)",
+    "description": "Dadi in orange-red saree & Dada in festive maroon kurta",
+    "gender": "couple",
+    "image": "/characters/couple_05.png",
+    "category": "Family & Couples"
+  },
+  {
+    "id": "kids_02",
+    "name": "Playful Toddler Siblings",
+    "description": "Toddler brother & sister playfully skipping together",
+    "gender": "kids",
+    "image": "/characters/kids_02.png",
+    "category": "Kids & Siblings"
+  },
+  {
+    "id": "kids_03",
+    "name": "Sweet Sister Duo",
+    "description": "Two little sisters in blue floral dress & denim overalls",
+    "gender": "kids",
+    "image": "/characters/kids_03.png",
+    "category": "Kids & Siblings"
+  },
+  {
+    "id": "kids_04",
+    "name": "Cute Brother Duo",
+    "description": "Two little brothers holding hands in cozy hoodies & shorts",
+    "gender": "kids",
+    "image": "/characters/kids_04.png",
+    "category": "Kids & Siblings"
+  },
+  {
+    "id": "kids_05",
+    "name": "Teen Sister & Brother",
+    "description": "Teenage brother & sister in warm sweaters & jeans",
+    "gender": "kids",
+    "image": "/characters/kids_05.png",
+    "category": "Kids & Siblings"
+  },
+  {
+    "id": "kids_06",
+    "name": "Teenage Twin Brothers",
+    "description": "Twin teenage brothers in matching sweaters & bomber jackets",
+    "gender": "kids",
+    "image": "/characters/kids_06.png",
+    "category": "Kids & Siblings"
+  }
+]

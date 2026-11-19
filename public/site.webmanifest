@@ -1,0 +1,17 @@
+{
+  "name": "Khat For You - Sweet Storybook Letters & Cards",
+  "short_name": "Khat For You",
+  "description": "Some feelings deserve their own little world. Create, personalize, and send sweet 3D interactive greeting cards and heartfelt letters.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffdf9",
+  "theme_color": "#6e0d25",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
