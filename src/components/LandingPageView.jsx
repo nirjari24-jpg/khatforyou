@@ -282,7 +282,7 @@ export const LandingPageView = ({
         </div>
 
         {/* ================= LINE 1: TURN YOUR WORDS INTO ================= */}
-        <div className="w-full text-center select-none pt-1 sm:pt-2 mb-1.5 sm:mb-2.5">
+        <div className="w-full text-center select-none pt-2 sm:pt-4 mb-7 sm:mb-12 md:mb-16">
           <h1 className="font-britannic text-[#8f0f23] tracking-tight uppercase leading-[0.92] text-2xl sm:text-4xl md:text-5xl lg:text-6xl drop-shadow-xs scale-y-[1.06] inline-block transform origin-bottom">
             TURN YOUR WORDS INTO
           </h1>
@@ -305,7 +305,7 @@ export const LandingPageView = ({
           <div className="mx-1 xs:mx-2 sm:mx-3.5 md:mx-5 relative z-20 shrink-0">
             <div
               onClick={handleOpenEnvelope}
-              className="cursor-pointer relative w-36 xs:w-48 sm:w-68 md:w-76 lg:w-[325px] h-26 xs:h-34 sm:h-46 md:h-52 transition-transform duration-500 hover:scale-[1.02] rotate-[-2deg]"
+              className="cursor-pointer relative w-[160px] xs:w-[195px] sm:w-[270px] md:w-[310px] lg:w-[325px] h-[110px] xs:h-[135px] sm:h-[185px] md:h-[210px] lg:h-[220px] transition-transform duration-500 hover:scale-[1.02] rotate-[-2deg]"
               style={{ perspective: '1100px' }}
               title="Click to open or fold envelope!"
             >
@@ -323,10 +323,8 @@ export const LandingPageView = ({
 
               {/* Layer 1: Open Back Flap (Permanently joint to top edge of envelope, unfolds upwards when open) */}
               <div
-                className="absolute left-0 right-0 z-[5] pointer-events-none"
+                className="absolute left-0 right-0 z-[5] pointer-events-none -top-[52px] xs:-top-[64px] sm:-top-[88px] md:-top-[98px] h-[58px] xs:h-[70px] sm:h-[95px] md:h-[105px]"
                 style={{
-                  top: '-98px',
-                  height: '100px',
                   transformOrigin: 'bottom center',
                   transform: envelopeOpened ? 'scaleY(1)' : 'scaleY(0)',
                   opacity: envelopeOpened ? 1 : 0,
@@ -376,43 +374,43 @@ export const LandingPageView = ({
 
               {/* Sliding Parchment Letter (Extracts and unfolds upwards out of pocket!) */}
               <div
-                className={`absolute left-3 sm:left-4 right-3 sm:right-4 bg-gradient-to-b from-[#fffefc] via-[#fffcf6] to-[#fbf4ea] rounded-xl p-3 sm:p-4 border border-[#ebdcd0] shadow-[0_14px_30px_rgba(35,8,14,0.28)] transition-all duration-700 ease-out z-10 ${letterExtracted
-                  ? '-translate-y-12 sm:-translate-y-16 md:-translate-y-20 rotate-[-1deg] shadow-xl scale-100 opacity-100 pointer-events-auto'
+                className={`absolute left-2 xs:left-3 sm:left-4 right-2 xs:right-3 sm:right-4 bg-gradient-to-b from-[#fffefc] via-[#fffcf6] to-[#fbf4ea] rounded-xl p-2 xs:p-2.5 sm:p-4 border border-[#ebdcd0] shadow-[0_14px_30px_rgba(35,8,14,0.28)] transition-all duration-700 ease-out z-10 ${letterExtracted
+                  ? '-translate-y-6 xs:-translate-y-8 sm:-translate-y-16 md:-translate-y-20 rotate-[-1deg] shadow-xl scale-100 opacity-100 pointer-events-auto'
                   : envelopeOpened
                     ? 'translate-y-1 sm:translate-y-2 scale-95 opacity-80 pointer-events-none'
                     : 'translate-y-10 scale-90 opacity-0 pointer-events-none'
                   }`}
               >
                 {/* Vintage inner gold frame border */}
-                <div className="absolute inset-1.5 sm:inset-2 border border-[#dfc3a5]/50 rounded-lg pointer-events-none" />
+                <div className="absolute inset-1 sm:inset-2 border border-[#dfc3a5]/50 rounded-lg pointer-events-none" />
 
                 {/* Top Calligraphy Header & Stamp */}
                 <div className="flex items-center justify-between pb-1 border-b border-[#f5e6e8] mb-1 sm:mb-1.5 relative z-10">
                   <div className="flex items-center space-x-1.5">
-                    <span className="font-script text-sm sm:text-base text-[#8f0f23] font-bold leading-none">
+                    <span className="font-script text-xs sm:text-base text-[#8f0f23] font-bold leading-none">
                       Khat for You,
                     </span>
                     <span className="text-[10px] text-[#9a0002] animate-pulse">♥</span>
                   </div>
-                  <span className="text-[8px] px-1.5 py-0.5 rounded bg-[#fdeaea] text-[#8f0f23] font-mono tracking-tight border border-[#f5c6cb]">
+                  <span className="text-[7.5px] xs:text-[8px] px-1.5 py-0.5 rounded bg-[#fdeaea] text-[#8f0f23] font-mono tracking-tight border border-[#f5c6cb]">
                     AIRMAIL
                   </span>
                 </div>
 
                 {/* Romantic Handwritten Note */}
-                <p className="font-serif italic text-[10.5px] sm:text-[11.5px] md:text-xs text-[#4a0717] leading-relaxed text-left relative z-10">
+                <p className="font-serif italic text-[8.5px] xs:text-[9.5px] sm:text-[11.5px] md:text-xs text-[#4a0717] leading-relaxed text-left relative z-10">
                   "Some feelings deserve their own little world... Every little card carries a piece of my heart that belongs only to you."
                 </p>
 
                 {/* Signature */}
-                <div className="pt-1.5 mt-1.5 flex items-center justify-between border-t border-[#f5e6e8] relative z-10">
-                  <span className="font-script text-xs sm:text-sm text-[#9a0002] leading-none">with all my love ♥</span>
-                  <span className="text-[8.5px] text-[#9a0002] font-serif italic">forever</span>
+                <div className="pt-1 mt-1 sm:pt-1.5 sm:mt-1.5 flex items-center justify-between border-t border-[#f5e6e8] relative z-10">
+                  <span className="font-script text-[10px] xs:text-xs sm:text-sm text-[#9a0002] leading-none">with all my love ♥</span>
+                  <span className="text-[7.5px] xs:text-[8.5px] text-[#9a0002] font-serif italic">forever</span>
                 </div>
 
                 {/* Confetti sparkle when extracted */}
                 {letterExtracted && (
-                  <div className="absolute -top-2.5 -right-1.5 text-sm sm:text-base animate-bounce">💖</div>
+                  <div className="absolute -top-2.5 -right-1.5 text-xs sm:text-base animate-bounce">💖</div>
                 )}
               </div>
 
@@ -477,7 +475,7 @@ export const LandingPageView = ({
                 </div>
 
                 {/* Postage Stamp with scalloped/serrated border */}
-                <div className="w-9 sm:w-11 h-11 sm:h-13 bg-[#fffaf5] p-1 rounded-sm shadow-md border-2 border-dashed border-[#e8a5af] flex flex-col items-center justify-between rotate-[3deg]">
+                <div className="w-8 sm:w-10 h-10 sm:h-12 bg-[#fffaf5] p-1 rounded-sm shadow-md border-2 border-dashed border-[#e8a5af] flex flex-col items-center justify-between rotate-[3deg]">
                   <div className="w-full h-full bg-gradient-to-br from-[#fdeaea] to-[#f8cad0] border border-[#f3bac2] rounded flex flex-col items-center justify-center">
                     <span className="text-xs">💌</span>
                     <span className="text-[6.5px] font-bold text-[#8f0f23] tracking-wider mt-0.5">LOVE</span>
@@ -880,7 +878,7 @@ export const LandingPageView = ({
         )}
 
         {/* ================= 3 SIGNATURE EXPERIENCES (CLEAN - NO PRICES!) ================= */}
-        <div className="w-full max-w-4xl mx-auto mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left animate-fadeIn">
+        <div className="w-full max-w-4xl mx-auto mt-8 sm:mt-12 md:mt-14 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 text-left animate-fadeIn px-3 sm:px-0">
           {/* Card 1: 3D Greeting Cards */}
           <div
             onClick={() => {
@@ -964,27 +962,27 @@ export const LandingPageView = ({
 
       {/* ================= AUTHENTIC REFERENCE FOOTER (SEAMLESS GINGHAM & PUPPIES) ================= */}
       {/* Matches the reference image layout: Red/pink gingham tablecloth, puppies on left and right, cherries in center */}
-      <footer className="w-full relative z-20 mt-6 sm:mt-8 select-none">
+      <footer className="w-full relative z-20 mt-8 sm:mt-12 select-none overflow-hidden pb-1">
         {/* Left Puppy Mascot: Fluffy puppies with red gingham ribbon bow */}
-        <div className="absolute left-2 sm:left-4 md:left-8 bottom-2 sm:bottom-2.5 w-14 sm:w-18 md:w-22 z-30 pointer-events-none">
+        <div className="absolute left-2 sm:left-4 md:left-8 bottom-7 sm:bottom-8 w-11 sm:w-16 md:w-20 max-w-[50px] sm:max-w-[75px] z-30 pointer-events-none">
           <img
             src="/auth/puppies_left.png"
             alt="Fluffy Khat puppies with ribbon"
-            className="w-full h-auto drop-shadow-sm filter saturate-105"
+            className="w-full h-auto max-h-12 sm:max-h-18 object-contain drop-shadow-sm filter saturate-105 block"
           />
         </div>
 
         {/* Right Puppy Mascot: Golden puppy holding red rose in mouth */}
-        <div className="absolute right-2 sm:right-4 md:right-8 bottom-2 sm:bottom-2.5 w-13 sm:w-16 md:w-20 z-30 pointer-events-none">
+        <div className="absolute right-2 sm:right-4 md:right-8 bottom-7 sm:bottom-8 w-10 sm:w-14 md:w-18 max-w-[45px] sm:max-w-[70px] z-30 pointer-events-none">
           <img
             src="/auth/puppy_right.png"
             alt="Puppy with red rose"
-            className="w-full h-auto drop-shadow-sm filter saturate-105"
+            className="w-full h-auto max-h-12 sm:max-h-18 object-contain drop-shadow-sm filter saturate-105 block"
           />
         </div>
 
         {/* Center Cherries & Heart Ribbon doodle (between the puppies) */}
-        <div className="w-full flex flex-col items-center justify-center pb-1.5 relative z-20">
+        <div className="w-full flex flex-col items-center justify-center pb-2 relative z-20">
           <div className="flex items-center space-x-1.5 text-[#9a0002] text-xs">
             <span>🍒</span>
             <span className="font-serif italic text-[11px] text-[#883144]">~ ♥ ~</span>

@@ -341,7 +341,7 @@ export const AnimatedExportVideoModal = ({
 
         {/* Header */}
         <div className="flex items-center space-x-3 mb-6">
-          <div className="w-11 h-11 rounded-2xl bg-[#fdeaea] border border-[#f8c8ce] text-[#9a0002] flex items-center justify-center shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#fdeaea] border border-[#f8c8ce] text-[#9a0002] flex items-center justify-center shadow-xs">
             <Film className="w-6 h-6 text-[#9a0002]" />
           </div>
           <div>

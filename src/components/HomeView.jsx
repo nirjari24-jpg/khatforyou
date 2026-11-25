@@ -86,7 +86,7 @@ export const HomeView = ({
 
         {/* Right Hero Artwork Card */}
         <div className="relative z-10 mt-6 md:mt-0 flex items-center justify-center">
-          <div className="relative w-64 sm:w-72 h-52 sm:h-56 rounded-2xl bg-[#fffdf9] border border-[#f8c8ce] p-5 shadow-xl flex flex-col justify-between transform rotate-2 hover:rotate-0 transition-transform duration-500">
+          <div className="relative w-full max-w-[280px] sm:max-w-none sm:w-72 h-52 sm:h-56 rounded-2xl bg-[#fffdf9] border border-[#f8c8ce] p-5 shadow-xl flex flex-col justify-between transform rotate-2 hover:rotate-0 transition-transform duration-500">
             <div className="flex justify-between items-start text-lg select-none">
               <span>🍒</span>
               <span>🎀</span>

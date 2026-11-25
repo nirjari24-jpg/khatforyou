@@ -522,7 +522,7 @@ export const CardEditorStudio = ({
               </button>
 
               {/* Drawer Header: Title & Close Button */}
-              <div className="h-13 border-b border-[#ebdcd0] px-4 flex items-center justify-between shrink-0 bg-[#fffdf9]">
+              <div className="h-12 sm:h-14 border-b border-[#ebdcd0] px-4 flex items-center justify-between shrink-0 bg-[#fffdf9]">
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#9a0002]">
                     {toolRailItems.find((t) => t.id === activeDrawer)?.label}
