@@ -50,12 +50,12 @@ export const MyLettersView = ({ onLoadCard, onStartNew, onGoBack }) => {
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 max-w-full">
           {filters.map((f) => (
             <button
               key={f}
               onClick={() => setActiveFilter(f)}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${
                 activeFilter === f
                   ? 'bg-[#9a0002] text-white shadow-md'
                   : 'bg-[#fffdf9] text-[#6e0d25] border border-[#ebdcd0] hover:bg-[#faf4ec]'
@@ -67,7 +67,7 @@ export const MyLettersView = ({ onLoadCard, onStartNew, onGoBack }) => {
 
           <button
             onClick={onStartNew}
-            className="flex items-center space-x-1.5 px-4 py-1.5 rounded-full bg-[#6e0d25] text-white text-xs font-bold hover:bg-[#881030] shadow-md transition-all ml-2"
+            className="flex items-center space-x-1.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-[#6e0d25] text-white text-xs font-bold hover:bg-[#881030] shadow-md transition-all shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Letter</span>

@@ -41,7 +41,8 @@ export const Sidebar = ({
   ];
 
   return (
-    <aside className="w-52 sm:w-56 bg-gradient-to-b from-[#5a051b] via-[#6e0d25] to-[#400311] text-[#fff0f2] flex flex-col justify-between p-3 sm:p-3.5 h-screen sticky top-0 border-r border-[#881030]/80 select-none shrink-0 shadow-2xl z-30 overflow-y-auto scrollbar-none relative">
+    <>
+      <aside className="hidden md:flex flex-col w-52 sm:w-56 bg-gradient-to-b from-[#5a051b] via-[#6e0d25] to-[#400311] text-[#fff0f2] justify-between p-3 sm:p-3.5 h-screen sticky top-0 border-r border-[#881030]/80 select-none shrink-0 shadow-2xl z-30 overflow-y-auto scrollbar-none relative">
       {/* Ambient Rose-Gold Lighting Accents */}
       <div
         aria-hidden="true"
@@ -161,5 +162,57 @@ export const Sidebar = ({
         </div>
       </div>
     </aside>
+
+    {/* Mobile Bottom Navigation Bar (Shown on mobile screens for browsing tabs, hidden on editor screens) */}
+    {activeTab !== 'create' && activeTab !== 'animated-letters' && (
+      <nav
+        aria-label="Mobile Navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-r from-[#5a051b]/95 via-[#6e0d25]/95 to-[#5a051b]/95 backdrop-blur-md border-t border-[#881030] flex items-center justify-around px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.35)] select-none"
+        style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom, 0px))' }}
+      >
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => onSelectTab(item.id)}
+              className={`mobile-nav-btn flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all cursor-pointer relative min-h-[48px] ${
+                isActive
+                  ? 'text-white font-bold'
+                  : 'text-[#fce4e8]/75 hover:text-white font-medium'
+              }`}
+            >
+              <div
+                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all relative ${
+                  isActive
+                    ? 'bg-gradient-to-b from-[#fff5f6] to-[#fdeaea] text-[#6e0d25] shadow-md scale-105'
+                    : 'text-[#f8c8ce]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {item.badge && (
+                  <span className="absolute -top-1 -right-1.5 text-[8px] px-1 py-0.2 rounded-full font-bold uppercase bg-gradient-to-r from-[#ff4d6d] to-[#ff758c] text-white shadow-xs">
+                    {item.badge}
+                  </span>
+                )}
+                {item.count !== undefined && item.count > 0 && (
+                  <span className="absolute -top-1 -right-1 text-[9px] px-1 rounded-full font-bold bg-[#9a0002] text-white shadow-xs">
+                    {item.count}
+                  </span>
+                )}
+              </div>
+              <span className={`text-[10px] mt-0.5 tracking-tight ${isActive ? 'text-[#ffe2e7] font-bold' : 'text-[#fce4e8]/70'}`}>
+                {item.label}
+              </span>
+              {isActive && (
+                <span className="w-1 h-1 rounded-full bg-[#f8c8ce] mt-0.5" />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+    )}
+  </>
   );
 };

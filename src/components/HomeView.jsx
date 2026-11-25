@@ -49,7 +49,7 @@ export const HomeView = ({
   return (
     <div className="space-y-8 animate-fadeIn max-w-6xl mx-auto">
       {/* Hero Banner (Exact match from reference image) */}
-      <div className="relative rounded-[2rem] bg-gingham-pink border-2 border-[#f8c8ce] p-8 sm:p-10 md:p-12 overflow-hidden shadow-sm flex flex-col md:flex-row items-center justify-between">
+      <div className="relative rounded-[2rem] bg-gingham-pink border-2 border-[#f8c8ce] p-5 sm:p-10 md:p-12 overflow-hidden shadow-sm flex flex-col md:flex-row items-center justify-between">
         <div className="relative z-10 max-w-lg space-y-4 text-left">
           <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#fffdf9] border border-[#f8c8ce] text-[#9a0002] text-xs font-bold shadow-xs">
             <span>🍒</span>
@@ -66,7 +66,7 @@ export const HomeView = ({
             Create cute, heartfelt cards & letters for every special moment.
           </p>
 
-          <div className="pt-2 flex items-center space-x-3">
+          <div className="pt-2 flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3">
             <button
               onClick={() => onSelectTab('templates')}
               className="flex items-center space-x-2 px-6 py-3 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white font-bold text-sm shadow-md shadow-[#9a0002]/30 transition-all hover:scale-105 active:scale-95"

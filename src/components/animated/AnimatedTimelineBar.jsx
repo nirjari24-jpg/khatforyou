@@ -117,12 +117,12 @@ export const AnimatedTimelineBar = ({
   return (
     <div className="w-full bg-[#fffdf9] rounded-2xl border border-[#ebdcd0] p-3 sm:p-4 shadow-sm select-none space-y-3">
       {/* Top Playback Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#ebdcd0]">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pb-2 border-b border-[#ebdcd0]">
         {/* Play / Pause / Restart */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-1.5 sm:space-x-2">
           <button
             onClick={isPlaying ? onPause : onPlay}
-            className="flex items-center space-x-1.5 px-4 py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95"
+            className="flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95"
           >
             {isPlaying ? (
               <>
@@ -132,7 +132,8 @@ export const AnimatedTimelineBar = ({
             ) : (
               <>
                 <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Play Timeline</span>
+                <span className="hidden sm:inline">Play Timeline</span>
+                <span className="sm:hidden">Play</span>
               </>
             )}
           </button>
@@ -163,16 +164,19 @@ export const AnimatedTimelineBar = ({
           </div>
 
           {/* Time Counter */}
-          <span className="font-mono text-xs font-bold text-[#4a0717] bg-[#fdeaea] px-2.5 py-1 rounded-lg border border-[#f8c8ce]">
+          <span className="font-mono text-xs font-bold text-[#4a0717] bg-[#fdeaea] px-2 sm:px-2.5 py-1 rounded-lg border border-[#f8c8ce]">
             {formatTime(currentTime)} / {formatTime(totalDuration)}
           </span>
         </div>
 
         {/* Per-Scene Quick Controls */}
         {activeScene && (
-          <div className="flex items-center space-x-2">
-            <span className="text-xs font-bold text-[#4a0717]">
+          <div className="flex items-center space-x-1.5 sm:space-x-2">
+            <span className="hidden sm:inline text-xs font-bold text-[#4a0717]">
               Scene {activeSceneIndex + 1} Transition:
+            </span>
+            <span className="sm:hidden text-xs font-bold text-[#4a0717]">
+              S{activeSceneIndex + 1}:
             </span>
             <select
               value={activeScene.transition || 'fade'}

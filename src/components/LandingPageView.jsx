@@ -292,20 +292,20 @@ export const LandingPageView = ({
         <div className="flex items-center justify-center relative z-10 w-full max-w-5xl mx-auto">
           {/* Left: KH */}
           <div className="relative select-none shrink-0 flex items-center">
-            <span className="font-britannic text-[#8f0f23] tracking-tighter uppercase leading-[0.88] text-6xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[112px] drop-shadow-xs scale-y-[1.08] inline-block transform origin-bottom">
+            <span className="font-britannic text-[#8f0f23] tracking-tighter uppercase leading-[0.88] text-4xl xs:text-5xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[112px] drop-shadow-xs scale-y-[1.08] inline-block transform origin-bottom">
               KH
             </span>
             {/* Cute silk red ribbon bow tied to bottom-left foot of K (exact preview match) */}
-            <span className="absolute -left-2 sm:-left-3.5 bottom-1 sm:bottom-2.5 text-xl sm:text-3xl select-none filter drop-shadow-sm animate-pulse">
+            <span className="absolute -left-2 sm:-left-3.5 bottom-1 sm:bottom-2.5 text-base xs:text-xl sm:text-3xl select-none filter drop-shadow-sm animate-pulse">
               🎀
             </span>
           </div>
 
           {/* Center: 3D Animated Unboxing Love Envelope (Matches Preview Centerpiece) */}
-          <div className="mx-2 sm:mx-3.5 md:mx-5 relative z-20 shrink-0">
+          <div className="mx-1 xs:mx-2 sm:mx-3.5 md:mx-5 relative z-20 shrink-0">
             <div
               onClick={handleOpenEnvelope}
-              className="cursor-pointer relative w-56 sm:w-68 md:w-76 lg:w-[325px] h-38 sm:h-46 md:h-52 transition-transform duration-500 hover:scale-[1.02] rotate-[-2deg]"
+              className="cursor-pointer relative w-36 xs:w-48 sm:w-68 md:w-76 lg:w-[325px] h-26 xs:h-34 sm:h-46 md:h-52 transition-transform duration-500 hover:scale-[1.02] rotate-[-2deg]"
               style={{ perspective: '1100px' }}
               title="Click to open or fold envelope!"
             >
@@ -585,11 +585,11 @@ export const LandingPageView = ({
 
           {/* Right: AT */}
           <div className="relative select-none shrink-0 flex items-center">
-            <span className="font-britannic text-[#8f0f23] tracking-tighter uppercase leading-[0.88] text-6xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[112px] drop-shadow-xs scale-y-[1.08] inline-block transform origin-bottom">
+            <span className="font-britannic text-[#8f0f23] tracking-tighter uppercase leading-[0.88] text-4xl xs:text-5xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[112px] drop-shadow-xs scale-y-[1.08] inline-block transform origin-bottom">
               AT
             </span>
             {/* Cute silk red ribbon bow on top-right of T (exact preview match) */}
-            <span className="absolute -right-2 sm:-right-3.5 top-0.5 sm:top-2 text-xl sm:text-3xl select-none filter drop-shadow-sm animate-pulse">
+            <span className="absolute -right-2 sm:-right-3.5 top-0.5 sm:top-2 text-base xs:text-xl sm:text-3xl select-none filter drop-shadow-sm animate-pulse">
               🎀
             </span>
           </div>

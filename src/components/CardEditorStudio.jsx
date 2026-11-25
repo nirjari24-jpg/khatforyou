@@ -461,7 +461,7 @@ export const CardEditorStudio = ({
       {/* ================= WORKSPACE ARENA ================= */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* ================= 1. SLIM CANVA TOOL RAIL (72px) ================= */}
-        <aside className="w-[72px] bg-[#6e0d25] text-[#fff0f2] flex flex-col items-center py-3 space-y-1 shrink-0 z-30 shadow-md select-none border-r border-[#881030]">
+        <aside className="w-14 sm:w-[72px] bg-[#6e0d25] text-[#fff0f2] flex flex-col items-center py-2 sm:py-3 space-y-1 shrink-0 z-30 shadow-md select-none border-r border-[#881030]">
           {toolRailItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeDrawer === item.id;
@@ -469,7 +469,7 @@ export const CardEditorStudio = ({
               <button
                 key={item.id}
                 onClick={() => handleToggleDrawer(item.id)}
-                className={`w-[60px] h-[60px] rounded-2xl flex flex-col items-center justify-center space-y-1 text-xs font-semibold transition-all relative group ${
+                className={`w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-2xl flex flex-col items-center justify-center space-y-0.5 sm:space-y-1 text-xs font-semibold transition-all relative group ${
                   isActive
                     ? 'bg-[#fff5f6] text-[#6e0d25] shadow-lg shadow-black/15 font-bold'
                     : 'text-[#f8c8ce] hover:bg-[#881030]/60 hover:text-white'
@@ -478,24 +478,26 @@ export const CardEditorStudio = ({
               >
                 {/* Active indicator bar */}
                 {isActive && (
-                  <span className="absolute left-0 top-3 bottom-3 w-1 bg-[#9a0002] rounded-r-full" />
+                  <span className="absolute left-0 top-2 bottom-2 sm:top-3 sm:bottom-3 w-1 bg-[#9a0002] rounded-r-full" />
                 )}
-                <Icon className={`w-5 h-5 ${isActive ? 'text-[#9a0002]' : 'text-[#f8c8ce]'}`} />
-                <span className="text-[10px] tracking-tight">{item.label}</span>
+                <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${isActive ? 'text-[#9a0002]' : 'text-[#f8c8ce]'}`} />
+                <span className="text-[9px] sm:text-[10px] tracking-tight">{item.label}</span>
               </button>
             );
           })}
         </aside>
 
         {/* ================= 2. COLLAPSIBLE FLYOUT DRAWER (340px) ================= */}
-        {/* Opens right next to the rail, exactly like in the user's screenshot! */}
+        {/* Opens right next to the rail, responsive for mobile! */}
         <div
-          className={`relative z-20 transition-all duration-300 ease-in-out shrink-0 flex ${
-            activeDrawer ? 'w-[340px]' : 'w-0'
+          className={`z-40 transition-all duration-300 ease-in-out shrink-0 flex ${
+            activeDrawer
+              ? 'fixed md:relative left-14 sm:left-[72px] md:left-0 top-14 md:top-0 bottom-0 w-[calc(100vw-56px)] sm:w-[340px] max-w-[340px]'
+              : 'w-0'
           }`}
         >
           {activeDrawer && (
-            <div className="w-[340px] h-full bg-[#fffdf9] border-r border-[#ebdcd0] flex flex-col shadow-xl overflow-hidden relative">
+            <div className="w-full h-full bg-[#fffdf9] border-r border-[#ebdcd0] flex flex-col shadow-2xl md:shadow-xl overflow-hidden relative">
               {/* Canva-style Rounded Collapse Button (<) on the vertical border */}
               <button
                 onClick={() => setActiveDrawer(null)}
@@ -1593,8 +1595,8 @@ export const CardEditorStudio = ({
               id="aura-card-element"
               className={`relative shadow-2xl transition-all border border-[#ebdcd0] ${
                 card.templateImage || card.theme?.templateImage
-                  ? 'h-[calc(100vh-180px)] max-h-[500px] min-h-[300px] aspect-[9/16] rounded-lg'
-                  : 'w-[340px] sm:w-[390px] md:w-[420px] h-[calc(100vh-180px)] max-h-[500px] min-h-[300px] rounded-xl'
+                  ? 'h-[calc(100vh-180px)] max-h-[500px] min-h-[300px] aspect-[9/16] max-w-[calc(100vw-76px)] rounded-lg'
+                  : 'w-[min(340px,calc(100vw-76px))] sm:w-[390px] md:w-[420px] h-[calc(100vh-180px)] max-h-[500px] min-h-[300px] rounded-xl'
               }`}
             >
               <InteractiveCanvas
@@ -1618,7 +1620,7 @@ export const CardEditorStudio = ({
           {/* Matches the slider and percentage shown in the user's screenshot! */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-5 right-5 flex items-center space-x-2 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-3.5 py-1.5 shadow-lg z-20 text-xs font-bold text-[#6e0d25]"
+            className="absolute bottom-2 right-2 sm:bottom-5 sm:right-5 flex items-center space-x-1.5 sm:space-x-2 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 sm:px-3.5 py-1 sm:py-1.5 shadow-lg z-20 text-xs font-bold text-[#6e0d25]"
           >
             <button
               onClick={() => setZoomLevel((z) => Math.max(0.4, Math.round((z - 0.1) * 10) / 10))}
@@ -1636,10 +1638,10 @@ export const CardEditorStudio = ({
               step="0.05"
               value={zoomLevel}
               onChange={(e) => setZoomLevel(parseFloat(e.target.value))}
-              className="w-20 sm:w-28 accent-[#9a0002] h-1.5 bg-[#ebdcd0] rounded-lg cursor-pointer"
+              className="hidden sm:inline-block w-20 sm:w-28 accent-[#9a0002] h-1.5 bg-[#ebdcd0] rounded-lg cursor-pointer"
             />
 
-            <span className="w-10 text-center text-[11px] font-mono font-bold text-[#4a0717]">
+            <span className="w-9 sm:w-10 text-center text-[10px] sm:text-[11px] font-mono font-bold text-[#4a0717]">
               {Math.round(zoomLevel * 100)}%
             </span>
 

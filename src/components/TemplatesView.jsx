@@ -108,7 +108,7 @@ export const TemplatesView = ({ onSelectTemplate, onGoBack }) => {
         </div>
 
         {/* Add Custom Template Action & Category Pills */}
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
           <button
             onClick={() => setShowAddModal(true)}
             className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 shrink-0"
@@ -117,7 +117,7 @@ export const TemplatesView = ({ onSelectTemplate, onGoBack }) => {
             <span>+ Add Template</span>
           </button>
 
-          <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 scrollbar-none flex-1 max-w-full">
             {categories.map((cat) => {
               const isActive = selectedCategory === cat;
               return (

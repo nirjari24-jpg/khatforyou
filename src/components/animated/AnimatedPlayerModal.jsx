@@ -316,11 +316,12 @@ export const AnimatedPlayerModal = ({
       <div className="fixed top-3 left-3 sm:top-5 sm:left-5 z-[10000]">
         <button
           onClick={onClose}
-          className="flex items-center space-x-2 px-3.5 sm:px-4 py-2 rounded-full bg-[#fffdf9] hover:bg-[#fdeaea] text-[#6e0d25] hover:text-[#9a0002] font-bold text-xs sm:text-sm shadow-2xl border-2 border-[#f8c8ce] transition-all active:scale-95 group cursor-pointer"
+          className="flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#fffdf9] hover:bg-[#fdeaea] text-[#6e0d25] hover:text-[#9a0002] font-bold text-xs sm:text-sm shadow-2xl border-2 border-[#f8c8ce] transition-all active:scale-95 group cursor-pointer"
           title="Back to Editor (or press Esc)"
         >
           <ArrowLeft className="w-4 h-4 text-[#9a0002] group-hover:-translate-x-1 transition-transform" />
-          <span className="font-display font-bold">Back to Editor</span>
+          <span className="font-display font-bold hidden sm:inline">Back to Editor</span>
+          <span className="font-display font-bold sm:hidden">Back</span>
         </button>
       </div>
 
@@ -328,17 +329,18 @@ export const AnimatedPlayerModal = ({
       <div className="fixed top-3 right-3 sm:top-5 sm:right-5 z-[10000]">
         <button
           onClick={onClose}
-          className="flex items-center space-x-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-[#6e0d25] hover:bg-[#881030] text-white font-bold text-xs sm:text-sm shadow-2xl border-2 border-[#f8c8ce]/40 transition-all active:scale-95 cursor-pointer"
+          className="flex items-center space-x-1 sm:space-x-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#6e0d25] hover:bg-[#881030] text-white font-bold text-xs sm:text-sm shadow-2xl border-2 border-[#f8c8ce]/40 transition-all active:scale-95 cursor-pointer"
           title="Exit Preview (or press Esc)"
         >
-          <span className="font-display font-bold">Exit Preview</span>
+          <span className="font-display font-bold hidden sm:inline">Exit Preview</span>
+          <span className="font-display font-bold sm:hidden">Exit</span>
           <X className="w-4 h-4 text-[#f8c8ce]" />
         </button>
       </div>
 
       {/* Unpaid / Pending Floating Banner (Top Center) */}
       {!isApproved && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[10000] max-w-sm sm:max-w-md w-full px-3">
+        <div className="fixed top-13 sm:top-3 left-1/2 -translate-x-1/2 z-[10000] max-w-sm sm:max-w-md w-full px-3">
           <div className="flex items-center justify-between px-3.5 py-1.5 rounded-full bg-[#2b050e]/90 backdrop-blur-md border border-[#f8c8ce]/50 text-white shadow-xl text-xs">
             <div className="flex items-center space-x-1.5">
               {isPending ? (
@@ -366,7 +368,7 @@ export const AnimatedPlayerModal = ({
       )}
 
       {/* Top Header Bar */}
-      <div className="w-full max-w-4xl flex items-center justify-between z-20 pt-11 sm:pt-0">
+      <div className="w-full max-w-4xl flex items-center justify-between z-20 pt-24 sm:pt-0">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-2xl bg-[#fffdf9] border border-[#f8c8ce] text-[#9a0002] flex items-center justify-center shadow-md">
             <Sparkles className="w-5 h-5 text-[#9a0002]" />
@@ -510,7 +512,7 @@ export const AnimatedPlayerModal = ({
           >
             {/* Storybook Canvas Screen (Matches Editor Canvas dimensions & aspect-ratio 1:1) */}
             <div
-              className="relative w-[340px] sm:w-[380px] md:w-[420px] aspect-[420/580] max-h-[calc(100vh-170px)] rounded-3xl overflow-hidden shadow-2xl border-4 border-[#fffdf9]/90 bg-[#fffdf9] select-none"
+              className="relative w-[min(340px,calc(100vw-24px))] sm:w-[380px] md:w-[420px] aspect-[420/580] max-h-[calc(100vh-170px)] rounded-3xl overflow-hidden shadow-2xl border-4 border-[#fffdf9]/90 bg-[#fffdf9] select-none"
               style={{ aspectRatio: '420 / 580' }}
             >
               <AnimatePresence mode="wait">

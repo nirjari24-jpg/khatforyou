@@ -754,7 +754,7 @@ export default function App() {
         )}
 
         {/* Dynamic View Canvas */}
-        <main className={`flex-1 ${activeTab === 'create' || activeTab === 'animated-letters' ? 'p-0 overflow-hidden' : activeTab === 'landing' || activeTab === 'login' || activeTab === 'register' ? 'p-0 overflow-y-auto' : 'p-4 sm:p-6 lg:p-8 overflow-y-auto'}`}>
+        <main className={`flex-1 ${activeTab === 'create' || activeTab === 'animated-letters' ? 'p-0 overflow-hidden' : activeTab === 'landing' || activeTab === 'login' || activeTab === 'register' ? 'p-0 overflow-y-auto' : 'p-3 sm:p-6 lg:p-8 pb-20 md:pb-8 overflow-y-auto'}`}>
           {/* ================= VIEW 0: OPTION 1 COQUETTE LANDING PAGE ================= */}
           {(activeTab === 'landing' || !VALID_TABS.has(activeTab)) && (
             <LandingPageView

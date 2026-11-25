@@ -849,41 +849,44 @@ export const AnimatedEditorView = ({
         </div>
 
         {/* Right Action Buttons: Exactly 5 buttons (AI Suggestions, Play Story, New Letter, Save, Share) */}
-        <div className="flex items-center space-x-2 sm:space-x-2.5">
+        <div className="flex items-center space-x-1 sm:space-x-2.5">
           {/* 1. AI Suggestion */}
           <button
             onClick={() => setShowStoryModal(true)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#fdeaea] hover:bg-[#fad4dc] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-[#fdeaea] hover:bg-[#fad4dc] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] shadow-xs transition-all active:scale-95 cursor-pointer"
             title="AI Story & Scene Suggestions"
           >
             <Wand2 className="w-3.5 h-3.5" />
-            <span>AI Suggestions</span>
+            <span className="hidden sm:inline">AI Suggestions</span>
+            <span className="sm:hidden">AI</span>
           </button>
 
           {/* 2. Play Story */}
           <button
             onClick={() => setShowPlayerModal(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-[#6e0d25] hover:bg-[#881030] text-white text-xs font-bold shadow-md shadow-[#6e0d25]/20 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#6e0d25] hover:bg-[#881030] text-white text-xs font-bold shadow-md shadow-[#6e0d25]/20 transition-all active:scale-95 cursor-pointer"
             title="Interactive Story Unboxing Preview"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            <span>Play Story</span>
+            <span className="hidden sm:inline">Play Story</span>
+            <span className="sm:hidden">Play</span>
           </button>
 
           {/* 3. New Letter */}
           <button
             onClick={handleStartNewStory}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] shadow-xs transition-all active:scale-95 cursor-pointer"
             title="Start a new blank animated letter"
           >
             <Plus className="w-3.5 h-3.5 text-[#9a0002]" />
-            <span>New Letter</span>
+            <span className="hidden sm:inline">New Letter</span>
+            <span className="sm:hidden">New</span>
           </button>
 
           {/* 4. Save */}
           <button
             onClick={handleSaveToCollection}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] transition-all cursor-pointer"
+            className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] transition-all cursor-pointer"
             title="Save animated letter to collection"
           >
             {savedSuccess ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Save className="w-3.5 h-3.5 text-[#6e0d25]" />}
@@ -893,7 +896,7 @@ export const AnimatedEditorView = ({
           {/* 5. Share */}
           <button
             onClick={handleShareLink}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer"
             title="Generate & copy paid share link"
           >
             {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
@@ -905,7 +908,7 @@ export const AnimatedEditorView = ({
       {/* ================= WORKSPACE ARENA ================= */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* ================= 1. SLIM CANVA TOOL RAIL (72px) ================= */}
-        <aside className="w-[72px] bg-[#6e0d25] text-[#fff0f2] flex flex-col items-center py-3 space-y-1 shrink-0 z-30 shadow-md select-none border-r border-[#881030]">
+        <aside className="w-14 sm:w-[72px] bg-[#6e0d25] text-[#fff0f2] flex flex-col items-center py-2 sm:py-3 space-y-1 shrink-0 z-30 shadow-md select-none border-r border-[#881030]">
           {toolRailItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeDrawer === item.id;
@@ -913,7 +916,7 @@ export const AnimatedEditorView = ({
               <button
                 key={item.id}
                 onClick={() => handleToggleDrawer(item.id)}
-                className={`w-[60px] h-[60px] rounded-2xl flex flex-col items-center justify-center space-y-1 text-xs font-semibold transition-all relative group ${isActive
+                className={`w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-2xl flex flex-col items-center justify-center space-y-0.5 sm:space-y-1 text-xs font-semibold transition-all relative group ${isActive
                     ? 'bg-[#fff5f6] text-[#6e0d25] shadow-lg shadow-black/15 font-bold'
                     : 'text-[#f8c8ce] hover:bg-[#881030]/60 hover:text-white'
                   }`}
@@ -921,23 +924,26 @@ export const AnimatedEditorView = ({
               >
                 {/* Active indicator bar */}
                 {isActive && (
-                  <span className="absolute left-0 top-3 bottom-3 w-1 bg-[#9a0002] rounded-r-full" />
+                  <span className="absolute left-0 top-2 bottom-2 sm:top-3 sm:bottom-3 w-1 bg-[#9a0002] rounded-r-full" />
                 )}
-                <Icon className={`w-5 h-5 ${isActive ? 'text-[#9a0002]' : 'text-[#f8c8ce]'}`} />
-                <span className="text-[10px] tracking-tight">{item.label}</span>
+                <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${isActive ? 'text-[#9a0002]' : 'text-[#f8c8ce]'}`} />
+                <span className="text-[9px] sm:text-[10px] tracking-tight">{item.label}</span>
               </button>
             );
           })}
         </aside>
 
         {/* ================= 2. COLLAPSIBLE FLYOUT DRAWER (340px) ================= */}
-        {/* Opens right next to the rail, exactly like in the Canva screenshot! */}
+        {/* Opens right next to the rail, responsive for mobile! */}
         <div
-          className={`relative z-20 transition-all duration-300 ease-in-out shrink-0 flex ${activeDrawer ? 'w-[340px]' : 'w-0'
-            }`}
+          className={`z-40 transition-all duration-300 ease-in-out shrink-0 flex ${
+            activeDrawer
+              ? 'fixed md:relative left-14 sm:left-[72px] md:left-0 top-14 md:top-0 bottom-0 w-[calc(100vw-56px)] sm:w-[340px] max-w-[340px]'
+              : 'w-0'
+          }`}
         >
           {activeDrawer && (
-            <div className="w-[340px] h-full bg-[#fffdf9] border-r border-[#ebdcd0] flex flex-col shadow-xl overflow-hidden relative">
+            <div className="w-full h-full bg-[#fffdf9] border-r border-[#ebdcd0] flex flex-col shadow-2xl md:shadow-xl overflow-hidden relative">
               {/* Canva-style Rounded Collapse Button (<) on the vertical border */}
               <button
                 onClick={() => setActiveDrawer(null)}

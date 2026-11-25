@@ -6,6 +6,9 @@ export default {
   ],
   theme: {
     extend: {
+      screens: {
+        xs: '380px'
+      },
       fontFamily: {
         outfit: ['Outfit', 'sans-serif'],
         playfair: ['Playfair Display', 'serif'],
