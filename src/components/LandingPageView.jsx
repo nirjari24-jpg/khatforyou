@@ -485,15 +485,14 @@ export const LandingPageView = ({
               </div>
 
               {/* Khat For You Brand Logo on Envelope Front */}
-              <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-[25] flex flex-col items-center pointer-events-none select-none">
+              <div className="absolute bottom-1.5 xs:bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-[25] flex flex-col items-center pointer-events-none select-none">
                 <KhatLogo variant="dark-bg" size="small" showTagline={false} />
               </div>
 
               {/* Top Front Closing Flap (With Wax Seal, hinged permanently at top edge) */}
               <div
-                className="absolute top-0 left-0 right-0 z-30 pointer-events-none"
+                className="absolute top-0 left-0 right-0 z-30 pointer-events-none h-[54%]"
                 style={{
-                  height: '140px',
                   transformOrigin: 'top center',
                   transform: envelopeOpened ? 'rotateX(100deg)' : 'rotateX(0deg)',
                   opacity: envelopeOpened ? 0 : 1,
@@ -501,10 +500,10 @@ export const LandingPageView = ({
                 }}
               >
                 {/* Flap Wrapper with rounded-t-3xl matching envelope body exactly */}
-                <div className="w-full h-[170px] rounded-t-3xl overflow-hidden pointer-events-none">
+                <div className="w-full h-full rounded-t-3xl overflow-hidden pointer-events-none">
                   <svg
                     viewBox="0 0 400 140"
-                    className="w-full h-[140px] filter drop-shadow-[0_10px_16px_rgba(25,2,5,0.55)]"
+                    className="w-full h-full filter drop-shadow-[0_8px_14px_rgba(25,2,5,0.5)]"
                     preserveAspectRatio="none"
                   >
                     <defs>
@@ -544,7 +543,7 @@ export const LandingPageView = ({
                   className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 z-40 transition-transform duration-300 hover:scale-110 active:scale-95 pointer-events-auto cursor-pointer"
                   title="Click wax seal to open letter!"
                 >
-                  <div className="relative w-12 sm:w-14 md:w-[58px] h-12 sm:h-14 md:h-[58px] flex items-center justify-center">
+                  <div className="relative w-9 h-9 xs:w-10 xs:h-10 sm:w-13 sm:h-13 md:w-14 md:h-14 flex items-center justify-center">
                     {/* Organic Melted Wax Outer Contour with Bevel & Shadow */}
                     <div
                       className="w-full h-full flex items-center justify-center relative select-none"

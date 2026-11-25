@@ -44,7 +44,7 @@ export const CardStage = ({
     activeFX = 'confetti'
   } = card || {};
 
-  const isGreetingCard = cardType === 'greeting' || (pages.includes('front') && pages.includes('inside'));
+  const isGreetingCard = (cardType === 'greeting' || (pages.includes('front') && pages.includes('inside'))) && pages.length <= 2;
 
   return (
     <div className="flex flex-col items-center justify-center w-full min-h-[580px] select-none">
@@ -78,19 +78,22 @@ export const CardStage = ({
             </>
           ) : (
             <>
-              {pages.map((p, idx) => (
-                <button
-                  key={p}
-                  onClick={() => onChangePage(p)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                    activePage === p
-                      ? 'bg-[#9a0002] text-white shadow-sm'
-                      : 'bg-[#faf4ec] text-[#6e0d25] hover:bg-[#f5ebe1]'
-                  }`}
-                >
-                  Page {idx + 1}
-                </button>
-              ))}
+              {pages.map((p, idx) => {
+                const label = p === 'front' ? 'Cover' : p === 'inside' ? 'Inside' : `Page ${idx + 1}`;
+                return (
+                  <button
+                    key={p}
+                    onClick={() => onChangePage(p)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                      activePage === p
+                        ? 'bg-[#9a0002] text-white shadow-sm'
+                        : 'bg-[#faf4ec] text-[#6e0d25] hover:bg-[#f5ebe1]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
 
               <button
                 onClick={onAddPage}

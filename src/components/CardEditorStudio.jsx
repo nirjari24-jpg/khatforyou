@@ -10,6 +10,7 @@ import {
   Palette,
   Film,
   Layers,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   X,
@@ -58,7 +59,9 @@ export const CardEditorStudio = ({
   activePage = 'front',
   onChangePage,
   onAddPage,
+  onDuplicatePage,
   onDeletePage,
+  onReorderPages,
   onClearPage,
   onResetCard,
   onChangeCard,
@@ -100,9 +103,11 @@ export const CardEditorStudio = ({
   const cardSafe = card || {};
   const elements = cardSafe.elements || [];
   const selectedElement = elements.find((el) => el.id === selectedElementId);
+  const pagesList = cardSafe.pages && cardSafe.pages.length > 0 ? cardSafe.pages : ['front', 'inside'];
   const isGreetingCard =
-    cardSafe.cardType === 'greeting' ||
-    ((cardSafe.pages || []).includes('front') && (cardSafe.pages || []).includes('inside'));
+    (cardSafe.cardType === 'greeting' ||
+    (pagesList.includes('front') && pagesList.includes('inside'))) &&
+    pagesList.length <= 2;
 
   // Escape key handler: close drawer or deselect element
   useEffect(() => {
@@ -281,6 +286,7 @@ export const CardEditorStudio = ({
     { id: 'templates', label: 'Templates', icon: LayoutTemplate },
     { id: 'elements', label: 'Elements', icon: Smile },
     { id: 'text', label: 'Text', icon: Type },
+    { id: 'pages', label: 'Pages', icon: BookOpen },
     { id: 'uploads', label: 'Uploads', icon: Upload },
     { id: 'theme', label: 'Design', icon: Palette },
     { id: 'animation', label: 'Motion', icon: Film },
@@ -418,26 +424,33 @@ export const CardEditorStudio = ({
               </>
             ) : (
               <>
-                {(card.pages || ['front']).map((p, idx) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playPageTurn();
-                      onChangePage(p);
-                    }}
-                    className={`px-1.5 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      activePage === p
-                        ? 'bg-[#9a0002] text-white shadow-xs'
-                        : 'text-[#6e0d25] hover:bg-[#fffdf9]'
-                    }`}
-                  >
-                    P{idx + 1}
-                  </button>
-                ))}
+                {pagesList.map((p, idx) => {
+                  const label = p === 'front' ? 'Cover' : p === 'inside' ? 'Inside' : `P${idx + 1}`;
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playPageTurn();
+                        onChangePage(p);
+                      }}
+                      className={`px-1.5 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        activePage === p
+                          ? 'bg-[#9a0002] text-white shadow-xs'
+                          : 'text-[#6e0d25] hover:bg-[#fffdf9]'
+                      }`}
+                      title={`Switch to ${p}`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
-                  onClick={onAddPage}
+                  onClick={() => {
+                    soundEngine.playPageTurn();
+                    if (onAddPage) onAddPage();
+                  }}
                   className="p-1 rounded-lg text-[#9a0002] hover:bg-[#fdeaea] cursor-pointer"
                   title="Add Page"
                 >
@@ -1159,6 +1172,251 @@ export const CardEditorStudio = ({
                   </div>
                 )}
 
+                {/* ===== DRAWER: PAGES & MULTI-PAGE MANAGER ===== */}
+                {activeDrawer === 'pages' && (
+                  <div className="space-y-4">
+                    {/* Top Action: + Add New Page */}
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playPageTurn();
+                          if (onAddPage) onAddPage();
+                        }}
+                        className="w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-2xl bg-[#9a0002] hover:bg-[#b30d1a] text-white font-bold text-xs shadow-md shadow-[#9a0002]/25 transition-all active:scale-98 cursor-pointer group"
+                      >
+                        <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
+                        <span>+ Add New Page</span>
+                      </button>
+
+                      {/* Overview Info Pill */}
+                      <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#faf4ec] border border-[#ebdcd0] text-[11px] text-[#6e0d25]">
+                        <div className="flex items-center space-x-1.5 font-semibold">
+                          <BookOpen className="w-3.5 h-3.5 text-[#9a0002]" />
+                          <span>Total Pages: <strong>{pagesList.length}</strong></span>
+                        </div>
+                        <span className="text-[10px] text-[#883144] italic">
+                          {pagesList.length <= 2 && cardSafe.cardType !== 'letter' ? '2-Page Fold Card' : 'Multi-Page Letter'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Pages List */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs font-bold text-[#4a0717]">
+                        <span>Pages in this Creation</span>
+                        <span className="text-[10px] text-[#883144] font-medium">Click to edit</span>
+                      </div>
+
+                      <div className="space-y-2 max-h-[360px] overflow-y-auto pr-0.5">
+                        {pagesList.map((pageId, index) => {
+                          const isActive = activePage === pageId;
+                          const pageTitle =
+                            pageId === 'front'
+                              ? 'Page 1: Front Cover'
+                              : pageId === 'inside'
+                              ? 'Page 2: Inside Letter'
+                              : `Page ${index + 1}: ${pageId.replace('page_', 'Page ')}`;
+                          const pageElements = elements.filter((el) => (el.side || 'front') === pageId);
+
+                          return (
+                            <div
+                              key={pageId}
+                              onClick={() => {
+                                soundEngine.playPageTurn();
+                                onChangePage(pageId);
+                              }}
+                              className={`p-3 rounded-2xl border transition-all cursor-pointer relative group ${
+                                isActive
+                                  ? 'bg-gradient-to-r from-[#fff5f6] to-[#fdeaea] border-[#9a0002] shadow-sm shadow-[#9a0002]/10 ring-1 ring-[#9a0002]/30'
+                                  : 'bg-[#fffdf9] border-[#ebdcd0] hover:border-[#f8c8ce] hover:bg-[#faf4ec]'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between mb-1.5">
+                                <div className="flex items-center space-x-2">
+                                  <div
+                                    className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold ${
+                                      isActive
+                                        ? 'bg-[#9a0002] text-white shadow-xs'
+                                        : 'bg-[#fdeaea] text-[#6e0d25] border border-[#f8c8ce]'
+                                    }`}
+                                  >
+                                    {index + 1}
+                                  </div>
+                                  <span className={`text-xs font-bold tracking-tight ${isActive ? 'text-[#9a0002]' : 'text-[#4a0717]'}`}>
+                                    {pageTitle}
+                                  </span>
+                                </div>
+
+                                {isActive && (
+                                  <span className="px-2 py-0.5 rounded-full bg-[#9a0002] text-white text-[9px] font-bold shadow-2xs">
+                                    Editing Now
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Page details & actions row */}
+                              <div className="flex items-center justify-between pt-1 border-t border-[#f5e6e8] mt-1 text-[11px] text-[#883144]">
+                                <span>
+                                  {pageElements.length === 0
+                                    ? 'Blank page'
+                                    : pageElements.length === 1
+                                    ? '1 element'
+                                    : `${pageElements.length} elements`}
+                                </span>
+
+                                <div className="flex items-center space-x-1" onClick={(e) => e.stopPropagation()}>
+                                  {/* Duplicate Page */}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (onDuplicatePage) {
+                                        onDuplicatePage(pageId);
+                                      } else if (onAddPage) {
+                                        onAddPage();
+                                      }
+                                    }}
+                                    className="p-1 rounded-lg text-[#6e0d25] hover:bg-white hover:text-[#9a0002] transition-colors"
+                                    title="Duplicate this page"
+                                  >
+                                    <Copy className="w-3.5 h-3.5" />
+                                  </button>
+
+                                  {/* Move Up */}
+                                  {index > 0 && onReorderPages && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const newOrder = [...pagesList];
+                                        const temp = newOrder[index - 1];
+                                        newOrder[index - 1] = newOrder[index];
+                                        newOrder[index] = temp;
+                                        onReorderPages(newOrder);
+                                      }}
+                                      className="p-1 rounded-lg text-[#6e0d25] hover:bg-white hover:text-[#9a0002] transition-colors"
+                                      title="Move page up"
+                                    >
+                                      <ArrowUp className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+
+                                  {/* Move Down */}
+                                  {index < pagesList.length - 1 && onReorderPages && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const newOrder = [...pagesList];
+                                        const temp = newOrder[index + 1];
+                                        newOrder[index + 1] = newOrder[index];
+                                        newOrder[index] = temp;
+                                        onReorderPages(newOrder);
+                                      }}
+                                      className="p-1 rounded-lg text-[#6e0d25] hover:bg-white hover:text-[#9a0002] transition-colors"
+                                      title="Move page down"
+                                    >
+                                      <ArrowDown className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+
+                                  {/* Delete Page */}
+                                  {pagesList.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (onDeletePage) onDeletePage(pageId);
+                                      }}
+                                      className="p-1 rounded-lg text-[#883144] hover:bg-[#ffe5e5] hover:text-[#9a0002] transition-colors"
+                                      title="Delete this page"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Quick Starter Templates for New Pages */}
+                    <div className="pt-2 border-t border-[#ebdcd0] space-y-2">
+                      <span className="text-[11px] font-bold text-[#4a0717] block">
+                        💡 Add Page with Starter Idea:
+                      </span>
+                      <div className="grid grid-cols-2 gap-2 text-left">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playPageTurn();
+                            if (onAddPage) onAddPage();
+                            const targetPage = 'page_' + (pagesList.length + 1);
+                            setTimeout(() => {
+                              onAddElement({
+                                type: 'text',
+                                userAdded: true,
+                                side: targetPage,
+                                text: 'My dearest love,\nEvery moment with you is a memory I treasure forever...',
+                                fontSize: 16,
+                                fontFamily: 'Caveat',
+                                textAlign: 'left',
+                                color: '#4a0717',
+                                x: 35,
+                                y: 40,
+                                width: 250,
+                                height: 120
+                              });
+                            }, 60);
+                          }}
+                          className="p-2.5 rounded-xl bg-[#fffdf9] border border-[#ebdcd0] hover:border-[#f8c8ce] hover:bg-[#faf4ec] text-left transition-all"
+                        >
+                          <div className="text-sm mb-1">📜</div>
+                          <p className="text-[11px] font-bold text-[#4a0717]">Love Letter Page</p>
+                          <p className="text-[9.5px] text-[#883144]">Handwritten love note</p>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playPageTurn();
+                            if (onAddPage) onAddPage();
+                            const targetPage = 'page_' + (pagesList.length + 1);
+                            setTimeout(() => {
+                              onAddElement({
+                                type: 'sticker',
+                                userAdded: true,
+                                side: targetPage,
+                                emoji: '📸',
+                                fontSize: 48,
+                                x: 130,
+                                y: 35,
+                                width: 60,
+                                height: 60
+                              });
+                            }, 60);
+                          }}
+                          className="p-2.5 rounded-xl bg-[#fffdf9] border border-[#ebdcd0] hover:border-[#f8c8ce] hover:bg-[#faf4ec] text-left transition-all"
+                        >
+                          <div className="text-sm mb-1">🖼️</div>
+                          <p className="text-[11px] font-bold text-[#4a0717]">Photo Page</p>
+                          <p className="text-[9.5px] text-[#883144]">Ready for photos</p>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Romantic Hint Banner */}
+                    <div className="p-3 rounded-2xl bg-gradient-to-br from-[#fdeaea] to-[#fff5f6] border border-[#f8c8ce] text-left text-xs space-y-1">
+                      <div className="flex items-center space-x-1.5 text-[#9a0002] font-bold text-[11px]">
+                        <span>🎀</span>
+                        <span>Pasindida Tip</span>
+                      </div>
+                      <p className="text-[10.5px] text-[#6e0d25] leading-relaxed">
+                        Add as many pages as you like for poems, memories, anniversary letters, and photo albums!
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 {/* ===== DRAWER 4: UPLOADS & PHOTOS ===== */}
                 {activeDrawer === 'uploads' && (
                   <div className="space-y-4">
@@ -1670,26 +1928,32 @@ export const CardEditorStudio = ({
               </div>
             ) : (
               <div className="flex items-center space-x-1">
-                {(card.pages || ['front']).map((p, idx) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playPageTurn();
-                      onChangePage(p);
-                    }}
-                    className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                      activePage === p
-                        ? 'bg-[#9a0002] text-white shadow-xs'
-                        : 'text-[#6e0d25] hover:bg-[#fdeaea]'
-                    }`}
-                  >
-                    P{idx + 1}
-                  </button>
-                ))}
+                {pagesList.map((p, idx) => {
+                  const label = p === 'front' ? 'Front' : p === 'inside' ? 'Inside' : `P${idx + 1}`;
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playPageTurn();
+                        onChangePage(p);
+                      }}
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                        activePage === p
+                          ? 'bg-[#9a0002] text-white shadow-xs'
+                          : 'text-[#6e0d25] hover:bg-[#fdeaea]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
-                  onClick={onAddPage}
+                  onClick={() => {
+                    soundEngine.playPageTurn();
+                    if (onAddPage) onAddPage();
+                  }}
                   className="p-1 rounded-full text-[#9a0002] hover:bg-[#fdeaea] transition-colors cursor-pointer"
                   title="Add Page"
                 >

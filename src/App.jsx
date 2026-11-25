@@ -507,14 +507,17 @@ export default function App() {
     });
   };
 
-  // Multi-Page Management for Letters
+  // Multi-Page Management for Letters and Cards
   const handleAddPage = () => {
     soundEngine.playPop();
-    const newPageId = 'page_' + ((card.pages?.length || 2) + 1);
+    const currentPages = card.pages && card.pages.length > 0 ? card.pages : ['front', 'inside'];
+    const newPageId = 'page_' + (currentPages.length + 1);
     setCard((prev) => {
+      const existingPages = prev.pages && prev.pages.length > 0 ? prev.pages : ['front', 'inside'];
       const next = {
         ...prev,
-        pages: [...(prev.pages || ['front', 'inside']), newPageId]
+        cardType: 'letter',
+        pages: [...existingPages, newPageId]
       };
       commitHistory(next);
       return next;
@@ -522,8 +525,47 @@ export default function App() {
     setActivePage(newPageId);
   };
 
+  const handleDuplicatePage = (pageIdToDuplicate) => {
+    soundEngine.playPop();
+    const currentPages = card.pages && card.pages.length > 0 ? card.pages : ['front', 'inside'];
+    const newPageId = 'page_' + (currentPages.length + 1);
+    const elementsToDup = (card.elements || [])
+      .filter((el) => (el.side || 'front') === pageIdToDuplicate)
+      .map((el) => ({
+        ...el,
+        id: 'el_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+        side: newPageId,
+        x: (el.x || 50) + 5,
+        y: (el.y || 50) + 5
+      }));
+
+    setCard((prev) => {
+      const existingPages = prev.pages && prev.pages.length > 0 ? prev.pages : ['front', 'inside'];
+      const next = {
+        ...prev,
+        cardType: 'letter',
+        pages: [...existingPages, newPageId],
+        elements: [...(prev.elements || []), ...elementsToDup]
+      };
+      commitHistory(next);
+      return next;
+    });
+    setActivePage(newPageId);
+  };
+
+  const handleReorderPages = (newPagesOrder) => {
+    if (!Array.isArray(newPagesOrder)) return;
+    soundEngine.playPop();
+    setCard((prev) => {
+      const next = { ...prev, pages: newPagesOrder };
+      commitHistory(next);
+      return next;
+    });
+  };
+
   const handleDeletePage = (pageIdToDelete) => {
-    if ((card.pages || []).length <= 1) return;
+    const pagesList = card.pages && card.pages.length > 0 ? card.pages : ['front', 'inside'];
+    if (pagesList.length <= 1) return;
 
     setConfirmModal({
       isOpen: true,
@@ -532,7 +574,8 @@ export default function App() {
       onConfirm: () => {
         soundEngine.playPop();
         setCard((prev) => {
-          const newPages = (prev.pages || []).filter((p) => p !== pageIdToDelete);
+          const existingPages = prev.pages && prev.pages.length > 0 ? prev.pages : ['front', 'inside'];
+          const newPages = existingPages.filter((p) => p !== pageIdToDelete);
           const newElements = (prev.elements || []).filter((el) => el.side !== pageIdToDelete);
           const next = { ...prev, pages: newPages, elements: newElements };
           commitHistory(next);
@@ -816,7 +859,9 @@ export default function App() {
                 activePage={activePage}
                 onChangePage={setActivePage}
                 onAddPage={handleAddPage}
+                onDuplicatePage={handleDuplicatePage}
                 onDeletePage={handleDeletePage}
+                onReorderPages={handleReorderPages}
                 onClearPage={handleClearPage}
                 onResetCard={handleResetCard}
                 onChangeCard={handleUpdateCard}
