@@ -1,20 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  ArrowRight,
   Sparkles,
   Heart,
   Eye,
   EyeOff,
   User,
   Lock,
-  Mail,
-  Volume2,
-  VolumeX,
-  RotateCcw
+  Mail
 } from 'lucide-react';
 import { soundEngine } from '../services/audioSynth';
 import { triggerFX } from '../services/fxEngine';
-import { loginUser, registerUser, logoutUser, getCurrentUser } from '../services/authService';
+import { loginUser, registerUser } from '../services/authService';
 import { KhatLogo } from './KhatLogo';
 
 export const LandingPageView = ({
@@ -31,7 +27,6 @@ export const LandingPageView = ({
   // Envelope opening and letter sliding states
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
   const [letterExtracted, setLetterExtracted] = useState(false);
-  const [isPlayingTune, setIsPlayingTune] = useState(false);
 
   // In-page Login / Register Tab State
   const [authTab, setAuthTab] = useState('login'); // 'login' | 'register'
@@ -99,21 +94,7 @@ export const LandingPageView = ({
     }
   };
 
-  const handleToggleTune = () => {
-    soundEngine.playPop();
-    setIsPlayingTune(!isPlayingTune);
-  };
-
   const isUserLoggedIn = Boolean(currentUser && currentUser.isLoggedIn);
-
-  const handleStartCreatingClick = () => {
-    try {
-      soundEngine.playSuccess();
-      triggerFX('sparkles');
-    } catch (e) { }
-
-    if (onStartCreating) onStartCreating();
-  };
 
   const handleStartWritingClick = (tab = 'login') => {
     try {
@@ -140,10 +121,6 @@ export const LandingPageView = ({
         authSectionRef.current.scrollIntoView({ behavior: 'smooth' });
       }
     }, 120);
-  };
-
-  const scrollToAuth = (tab = 'login') => {
-    handleStartWritingClick(tab);
   };
 
   // ================= DIRECT LOGIN SUBMISSION =================
@@ -616,30 +593,6 @@ export const LandingPageView = ({
               🎀
             </span>
           </div>
-        </div>
-
-        {/* ================= PILL ACTION BUTTONS (START CREATING) ================= */}
-        <div className="pt-4 sm:pt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-3.5">
-          <button
-            id="start-creating-hero-btn"
-            onClick={handleStartCreatingClick}
-            className="flex items-center space-x-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-[#8f0f23] hover:bg-[#a6132b] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#8f0f23]/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            <span>Start Creating Free</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            onClick={() => {
-              soundEngine.playPop();
-              if (onExploreTemplates) onExploreTemplates();
-              else if (onStartCreating) onStartCreating();
-            }}
-            className="flex items-center space-x-1.5 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-[#fffaf3] hover:bg-[#fbf0ea] border border-[#ecdcd5] text-[#7e2a3c] font-semibold text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#9a0002]" />
-            <span>Explore Templates</span>
-          </button>
         </div>
 
         {/* ================= COQUETTE LOGIN & REGISTER CARD (EXACT REFERENCE STYLING) ================= */}

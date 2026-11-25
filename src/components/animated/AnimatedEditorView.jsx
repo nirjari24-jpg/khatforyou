@@ -95,7 +95,6 @@ export const AnimatedEditorView = ({
   const [selectedElementId, setSelectedElementId] = useState(null);
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [showPlayerModal, setShowPlayerModal] = useState(false);
-  const [showCharPreview, setShowCharPreview] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [showCustomSceneModal, setShowCustomSceneModal] = useState(false);

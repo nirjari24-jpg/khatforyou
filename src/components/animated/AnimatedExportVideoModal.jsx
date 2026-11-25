@@ -139,7 +139,7 @@ export const AnimatedExportVideoModal = ({
       // Encode into selected format
       let finalBlob = null;
       let filename = '';
-      const safeTitle = (letter?.title || 'Aura_Story').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const safeTitle = (letter?.title || 'Khat_Story').replace(/[^a-zA-Z0-9_-]/g, '_');
 
       if (format === 'gif') {
         setProgress({ phase: 'encoding_gif', current: 0, total: capturedCanvases.length, percentage: 80 });

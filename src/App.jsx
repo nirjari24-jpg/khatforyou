@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import { Sidebar } from './components/Sidebar';
 import { HeaderBar } from './components/HeaderBar';
 import { HomeView } from './components/HomeView';
 import { TemplatesView } from './components/TemplatesView';
 import { MyLettersView } from './components/MyLettersView';
-import { CardStage } from './components/CardStage';
 import { CardEditorStudio } from './components/CardEditorStudio';
 import { ReceiverExperience } from './components/ReceiverExperience';
 import { ExportModal } from './components/ExportModal';
@@ -13,7 +11,7 @@ import { ConfirmModal } from './components/ConfirmModal';
 import { DraftLeaveModal } from './components/DraftLeaveModal';
 import { AdminApprovalModal } from './components/AdminApprovalModal';
 import { SecurityPrivacyShield } from './components/SecurityPrivacyShield';
-import { THEME_PRESETS, FONTS, TEMPLATE_CARDS_GALLERY } from './data/templates';
+import { THEME_PRESETS, FONTS } from './data/templates';
 import { soundEngine } from './services/audioSynth';
 import { triggerFX } from './services/fxEngine';
 import { AnimatedEditorView } from './components/animated/AnimatedEditorView';
@@ -185,7 +183,6 @@ export default function App() {
   const [history, setHistory] = useState([INITIAL_CARD]);
   const [historyIndex, setHistoryIndex] = useState(0);
   const isUndoRedoAction = useRef(false);
-  const cardElementRef = useRef(null);
 
   // Commit history snapshot
   const commitHistory = useCallback((newCard) => {
