@@ -48,6 +48,14 @@ class AudioEngine {
     osc.stop(startTime + duration);
   }
 
+  playPageTurn() {
+    this.init();
+    if (!this.ctx) return;
+    const now = 0;
+    this.playTone(320, 'triangle', 0.12, now, 0.12);
+    this.playTone(480, 'sine', 0.15, now + 0.04, 0.15);
+  }
+
   playEnvelopeOpen() {
     this.init();
     // Whoosh + magical chime

@@ -295,12 +295,12 @@ export const CardEditorStudio = ({
   return (
     <div className="h-full w-full flex flex-col bg-[#faf4ec] text-[#3b0914] overflow-hidden select-none">
       {/* ================= TOP COMPACT TOOLBAR (h-14) ================= */}
-      <header className="h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-3 sm:px-5 flex items-center justify-between z-30 shrink-0 shadow-xs">
+      <header className="h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-2 sm:px-5 flex items-center justify-between z-30 shrink-0 shadow-xs gap-1 sm:gap-2">
         {/* Left: Back & Document Title */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-1 sm:space-x-3 shrink-0">
           <button
             onClick={onGoBack}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] hover:border-[#f8c8ce] text-[#6e0d25] font-bold text-xs transition-all active:scale-95 shrink-0"
+            className="flex items-center space-x-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] hover:border-[#f8c8ce] text-[#6e0d25] font-bold text-xs transition-all active:scale-95 shrink-0"
             title="Go back to Home"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -310,7 +310,7 @@ export const CardEditorStudio = ({
           <div className="h-4 w-px bg-[#ebdcd0] hidden sm:block" />
 
           {/* Editable Document Title */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1 sm:space-x-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#9a0002] hidden md:inline">
               STUDIO:
             </span>
@@ -319,7 +319,7 @@ export const CardEditorStudio = ({
               value={card.coverTitle || ''}
               onChange={(e) => onChangeCard({ coverTitle: e.target.value })}
               placeholder="Card Title..."
-              className="bg-transparent hover:bg-[#faf4ec] focus:bg-white border border-transparent hover:border-[#ebdcd0] focus:border-[#9a0002] rounded-lg px-2 py-1 text-xs font-bold text-[#3b0914] focus:outline-none max-w-[140px] sm:max-w-[200px] truncate transition-all"
+              className="bg-transparent hover:bg-[#faf4ec] focus:bg-white border border-transparent hover:border-[#ebdcd0] focus:border-[#9a0002] rounded-lg px-1 sm:px-2 py-1 text-xs font-bold text-[#3b0914] focus:outline-none max-w-[70px] xs:max-w-[110px] sm:max-w-[180px] md:max-w-[220px] truncate transition-all"
               title="Click to rename card"
             />
 
@@ -359,14 +359,14 @@ export const CardEditorStudio = ({
           </div>
         </div>
 
-        {/* Center: Undo/Redo & Page Switcher */}
-        <div className="flex items-center space-x-2">
+        {/* Center: Undo/Redo & Page Switcher (ALWAYS VISIBLE ON BOTH MOBILE & DESKTOP) */}
+        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
           {/* Undo / Redo */}
-          <div className="flex items-center space-x-1 bg-[#faf4ec] p-1 rounded-xl border border-[#ebdcd0]">
+          <div className="flex items-center space-x-0.5 sm:space-x-1 bg-[#faf4ec] p-0.5 sm:p-1 rounded-xl border border-[#ebdcd0] shrink-0">
             <button
               onClick={onUndo}
               disabled={!canUndo}
-              className="p-1 rounded-lg text-[#6e0d25] hover:bg-[#fffdf9] disabled:opacity-30 disabled:hover:bg-transparent transition-all"
+              className="p-1 rounded-lg text-[#6e0d25] hover:bg-[#fffdf9] disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
               title="Undo (Ctrl+Z)"
             >
               <Undo2 className="w-3.5 h-3.5" />
@@ -374,34 +374,44 @@ export const CardEditorStudio = ({
             <button
               onClick={onRedo}
               disabled={!canRedo}
-              className="p-1 rounded-lg text-[#6e0d25] hover:bg-[#fffdf9] disabled:opacity-30 disabled:hover:bg-transparent transition-all"
+              className="p-1 rounded-lg text-[#6e0d25] hover:bg-[#fffdf9] disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
               title="Redo (Ctrl+Y)"
             >
               <Redo2 className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* Page Switcher Pills */}
-          <div className="hidden sm:flex items-center space-x-1 bg-[#faf4ec] p-1 rounded-xl border border-[#ebdcd0]">
+          {/* Page Switcher Pills (Front / Inside or P1 / P2) */}
+          <div className="flex items-center space-x-0.5 sm:space-x-1 bg-[#faf4ec] p-0.5 sm:p-1 rounded-xl border border-[#ebdcd0] shrink-0">
             {isGreetingCard ? (
               <>
                 <button
-                  onClick={() => onChangePage('front')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playPageTurn();
+                    onChangePage('front');
+                  }}
+                  className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activePage === 'front'
                       ? 'bg-[#9a0002] text-white shadow-xs'
                       : 'text-[#6e0d25] hover:bg-[#fffdf9]'
                   }`}
+                  title="Turn to Front Cover"
                 >
                   Front
                 </button>
                 <button
-                  onClick={() => onChangePage('inside')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playPageTurn();
+                    onChangePage('inside');
+                  }}
+                  className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activePage === 'inside'
                       ? 'bg-[#9a0002] text-white shadow-xs'
                       : 'text-[#6e0d25] hover:bg-[#fffdf9]'
                   }`}
+                  title="Turn to Inside Letter"
                 >
                   Inside
                 </button>
@@ -411,8 +421,12 @@ export const CardEditorStudio = ({
                 {(card.pages || ['front']).map((p, idx) => (
                   <button
                     key={p}
-                    onClick={() => onChangePage(p)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playPageTurn();
+                      onChangePage(p);
+                    }}
+                    className={`px-1.5 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       activePage === p
                         ? 'bg-[#9a0002] text-white shadow-xs'
                         : 'text-[#6e0d25] hover:bg-[#fffdf9]'
@@ -422,8 +436,9 @@ export const CardEditorStudio = ({
                   </button>
                 ))}
                 <button
+                  type="button"
                   onClick={onAddPage}
-                  className="p-1 rounded-lg text-[#9a0002] hover:bg-[#fdeaea]"
+                  className="p-1 rounded-lg text-[#9a0002] hover:bg-[#fdeaea] cursor-pointer"
                   title="Add Page"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -434,26 +449,25 @@ export const CardEditorStudio = ({
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center space-x-2">
-
+        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
           {/* Receiver Preview */}
           <button
             onClick={onOpenReceiverMode}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-[#fdeaea] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] hover:bg-[#fad4dc] transition-all shadow-xs active:scale-95"
+            className="flex items-center space-x-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#fdeaea] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] hover:bg-[#fad4dc] transition-all shadow-xs active:scale-95 cursor-pointer"
             title="Unboxing Preview Experience"
           >
             <Eye className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Preview</span>
+            <span className="hidden md:inline">Preview</span>
           </button>
 
           {/* Save & Share */}
           <button
             onClick={onOpenExport}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer shrink-0"
+            className="flex items-center space-x-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer shrink-0"
             title="Save and share your creation"
           >
             <Share2 className="w-3.5 h-3.5" />
-            <span>Save & Share</span>
+            <span className="hidden xs:inline">Save & </span><span>Share</span>
           </button>
         </div>
       </header>
@@ -1614,6 +1628,75 @@ export const CardEditorStudio = ({
                 cardType={card.cardType || 'greeting'}
               />
             </div>
+          </div>
+
+          {/* Quick Page Turn Pill (Easy thumb access on mobile & desktop) */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute bottom-2 left-2 sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 z-20 flex items-center bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full p-1 shadow-md shadow-[#6e0d25]/10 text-xs font-bold text-[#6e0d25]"
+          >
+            {isGreetingCard ? (
+              <div className="flex items-center space-x-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playPageTurn();
+                    onChangePage('front');
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    activePage === 'front'
+                      ? 'bg-[#9a0002] text-white shadow-xs'
+                      : 'text-[#6e0d25] hover:bg-[#fdeaea]'
+                  }`}
+                  title="Turn to Front Cover"
+                >
+                  Front
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playPageTurn();
+                    onChangePage('inside');
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    activePage === 'inside'
+                      ? 'bg-[#9a0002] text-white shadow-xs'
+                      : 'text-[#6e0d25] hover:bg-[#fdeaea]'
+                  }`}
+                  title="Turn to Inside Letter"
+                >
+                  Inside
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-1">
+                {(card.pages || ['front']).map((p, idx) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playPageTurn();
+                      onChangePage(p);
+                    }}
+                    className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      activePage === p
+                        ? 'bg-[#9a0002] text-white shadow-xs'
+                        : 'text-[#6e0d25] hover:bg-[#fdeaea]'
+                    }`}
+                  >
+                    P{idx + 1}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={onAddPage}
+                  className="p-1 rounded-full text-[#9a0002] hover:bg-[#fdeaea] transition-colors cursor-pointer"
+                  title="Add Page"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Canva-style Bottom Right Zoom & Canvas Controls */}
