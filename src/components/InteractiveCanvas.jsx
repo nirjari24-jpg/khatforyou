@@ -404,46 +404,52 @@ export const InteractiveCanvas = ({
     <div
       ref={canvasRef}
       onClick={() => isInteractive && onSelectElement(null)}
-      className={`relative w-full h-full overflow-hidden select-none ${activeTemplateImage ? 'rounded-lg' : 'rounded-2xl'}`}
+      className={`relative w-full h-full select-none ${activeTemplateImage ? 'rounded-lg' : 'rounded-2xl'}`}
       style={{
-        background: pageId === 'front' ? (theme.bgGradient || 'linear-gradient(135deg, #fffdf9 0%, #fdeaea 100%)') : (theme.innerGradient || 'linear-gradient(135deg, #fffdf9 0%, #faf4ec 100%)'),
         color: theme.textColor || '#3b0914'
       }}
     >
-      {/* Template Background Image Layer */}
-      {activeTemplateImage ? (
-        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center">
-          <img
-            src={activeTemplateImage}
-            alt="Card Template"
-            onError={(e) => {
-              const src = e.currentTarget.src;
-              if (src.endsWith('.jpg')) {
-                e.currentTarget.src = src.replace(/\.jpg$/, '.png');
-              } else if (src.endsWith('.png')) {
-                e.currentTarget.src = src.replace(/\.png$/, '.jpg');
-              }
-            }}
-            className="w-full h-full object-fill select-none block"
-            draggable={false}
-          />
-        </div>
-      ) : (
-        <>
-          {/* Gingham Background Pattern Layer */}
-          <div
-            className={`absolute inset-0 pointer-events-none opacity-30 ${theme.cardPattern === 'gingham-red'
-                ? 'bg-gingham-red'
-                : theme.cardPattern === 'gingham-vanilla'
-                  ? 'bg-gingham-vanilla'
-                  : 'bg-gingham-pink'
-              }`}
-          />
+      {/* Background & Template Image Layer - Clipped strictly to rounded card corners */}
+      <div
+        className={`absolute inset-0 overflow-hidden pointer-events-none z-0 ${activeTemplateImage ? 'rounded-lg' : 'rounded-2xl'}`}
+        style={{
+          background: pageId === 'front' ? (theme.bgGradient || 'linear-gradient(135deg, #fffdf9 0%, #fdeaea 100%)') : (theme.innerGradient || 'linear-gradient(135deg, #fffdf9 0%, #faf4ec 100%)')
+        }}
+      >
+        {activeTemplateImage ? (
+          <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden flex items-center justify-center">
+            <img
+              src={activeTemplateImage}
+              alt="Card Template"
+              onError={(e) => {
+                const src = e.currentTarget.src;
+                if (src.endsWith('.jpg')) {
+                  e.currentTarget.src = src.replace(/\.jpg$/, '.png');
+                } else if (src.endsWith('.png')) {
+                  e.currentTarget.src = src.replace(/\.png$/, '.jpg');
+                }
+              }}
+              className="w-full h-full object-fill select-none block"
+              draggable={false}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Gingham Background Pattern Layer */}
+            <div
+              className={`absolute inset-0 pointer-events-none opacity-30 ${theme.cardPattern === 'gingham-red'
+                  ? 'bg-gingham-red'
+                  : theme.cardPattern === 'gingham-vanilla'
+                    ? 'bg-gingham-vanilla'
+                    : 'bg-gingham-pink'
+                }`}
+            />
 
-          {/* Decorative Scallop Frame Border */}
-          <div className="absolute inset-3 rounded-2xl border-2 border-[#f8c8ce] pointer-events-none z-10" />
-        </>
-      )}
+            {/* Decorative Scallop Frame Border */}
+            <div className="absolute inset-3 rounded-2xl border-2 border-[#f8c8ce] pointer-events-none z-10" />
+          </>
+        )}
+      </div>
 
       {/* Render all elements on active page */}
       {pageElements.map((el) => {
@@ -476,12 +482,13 @@ export const InteractiveCanvas = ({
                 setEditingTextId(el.id);
               }
             }}
-            className={`absolute transition-shadow ${isSelected ? 'ring-2 ring-[#9a0002] ring-offset-2 ring-offset-[#fffdf9]' : ''
+            className={`absolute transition-shadow ${isSelected ? 'ring-2 ring-[#9a0002] ring-offset-1 ring-offset-[#fffdf9] rounded-lg' : ''
               } ${isEditing ? 'cursor-text' : isSelected ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
             style={{
               left: `${el.x}%`,
               top: `${el.y}%`,
               width: `${width}px`,
+              maxWidth: '92%',
               height: el.type === 'text' ? 'auto' : `${height}px`,
               minHeight: el.type === 'text' ? '36px' : undefined,
               transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
@@ -503,7 +510,7 @@ export const InteractiveCanvas = ({
                   onMouseDown={(e) => e.stopPropagation()}
                   onTouchStart={(e) => e.stopPropagation()}
                   className={`absolute ${(el.y || 50) < 18 ? 'top-[calc(100%+14px)]' : '-top-12'
-                    } left-1/2 -translate-x-1/2 flex items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 py-1 shadow-2xl z-50 animate-scaleUp whitespace-nowrap text-xs text-[#4a0717]`}
+                    } left-1/2 -translate-x-1/2 flex items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 py-1 shadow-2xl z-50 animate-scaleUp whitespace-nowrap text-xs text-[#4a0717] max-w-[calc(100vw-32px)] overflow-x-auto no-scrollbar`}
                   style={{ transform: `translateX(-50%) rotate(-${rotation}deg)` }}
                 >
                   {/* TEXT CONTEXTUAL CONTROLS */}

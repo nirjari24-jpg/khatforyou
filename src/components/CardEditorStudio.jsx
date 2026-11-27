@@ -489,6 +489,145 @@ export const CardEditorStudio = ({
         </div>
       </header>
 
+      {/* ================= CANVA TOP CONTEXTUAL FORMATTING BAR (FULL WIDTH & NEVER CLIPPED) ================= */}
+      {selectedElement && selectedElement.type === 'text' && (
+        <div className="h-10 sm:h-11 bg-[#fffdf9] border-b border-[#ebdcd0] px-3 sm:px-6 flex items-center justify-start sm:justify-center space-x-2 sm:space-x-3 z-30 shrink-0 shadow-xs overflow-x-auto no-scrollbar animate-fadeIn">
+          {/* Font Family Selector Dropdown with all 15 cute fonts */}
+          <div className="flex items-center space-x-1.5 shrink-0">
+            <span className="text-[11px] font-bold text-[#6e0d25] hidden md:inline">Font:</span>
+            <select
+              value={resolveFontFamily(selectedElement.fontFamily || card.font?.class)}
+              onChange={(e) => onUpdateElement(selectedElement.id, { fontFamily: e.target.value })}
+              className="bg-[#faf4ec] border border-[#ebdcd0] rounded-lg px-2.5 py-1 text-xs font-semibold text-[#4a0717] focus:outline-none focus:ring-1 focus:ring-[#9a0002] cursor-pointer shadow-2xs hover:bg-[#fff5f6] transition-colors max-w-[150px] truncate"
+              title="Select Cute Font"
+            >
+              {FONTS.map((f) => (
+                <option key={f.id} value={f.family} style={{ fontFamily: f.family }}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="w-px h-5 bg-[#ebdcd0] shrink-0" />
+
+          {/* Font Size Stepper (- / +) */}
+          <div className="flex items-center space-x-1 bg-[#faf4ec] rounded-lg px-1.5 py-0.5 border border-[#ebdcd0] shrink-0">
+            <button
+              onClick={() => {
+                const newSz = Math.max(10, (selectedElement.fontSize || 20) - 2);
+                onUpdateElement(selectedElement.id, { fontSize: newSz });
+              }}
+              className="w-5 h-5 rounded flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95 cursor-pointer"
+              title="Smaller font"
+            >
+              -
+            </button>
+            <span className="text-xs font-bold px-1 text-[#4a0717] min-w-[28px] text-center font-mono">
+              {selectedElement.fontSize || 20}px
+            </span>
+            <button
+              onClick={() => {
+                const newSz = Math.min(84, (selectedElement.fontSize || 20) + 2);
+                onUpdateElement(selectedElement.id, { fontSize: newSz });
+              }}
+              className="w-5 h-5 rounded flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95 cursor-pointer"
+              title="Larger font"
+            >
+              +
+            </button>
+          </div>
+
+          <div className="w-px h-5 bg-[#ebdcd0] shrink-0" />
+
+          {/* Color Palette */}
+          <div className="flex items-center space-x-1 shrink-0">
+            {['#9a0002', '#3b0914', '#c81e3b', '#78350f', '#166534', '#1e3a8a', '#ffffff'].map((c) => (
+              <button
+                key={c}
+                onClick={() => onUpdateElement(selectedElement.id, { color: c })}
+                className={`w-5 h-5 rounded-full border border-black/20 transition-transform cursor-pointer ${
+                  (selectedElement.color || '#3b0914') === c ? 'scale-125 ring-2 ring-[#9a0002] ring-offset-1' : 'hover:scale-110'
+                }`}
+                style={{ backgroundColor: c }}
+                title={c}
+              />
+            ))}
+          </div>
+
+          <div className="w-px h-5 bg-[#ebdcd0] shrink-0" />
+
+          {/* Bold / Italic */}
+          <div className="flex items-center space-x-1 shrink-0">
+            <button
+              onClick={() => onUpdateElement(selectedElement.id, { fontWeight: selectedElement.fontWeight === 'bold' ? 'normal' : 'bold' })}
+              className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs transition-colors cursor-pointer ${
+                selectedElement.fontWeight === 'bold' ? 'bg-[#9a0002] text-white shadow-xs' : 'text-[#6e0d25] hover:bg-[#faf4ec]'
+              }`}
+              title="Bold"
+            >
+              <Bold className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onUpdateElement(selectedElement.id, { fontStyle: selectedElement.fontStyle === 'italic' ? 'normal' : 'italic' })}
+              className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs italic transition-colors cursor-pointer ${
+                selectedElement.fontStyle === 'italic' ? 'bg-[#9a0002] text-white shadow-xs' : 'text-[#6e0d25] hover:bg-[#faf4ec]'
+              }`}
+              title="Italic"
+            >
+              <Italic className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="w-px h-5 bg-[#ebdcd0] shrink-0" />
+
+          {/* Alignment */}
+          <div className="flex items-center space-x-0.5 bg-[#faf4ec] rounded-lg p-0.5 border border-[#ebdcd0] shrink-0">
+            <button
+              onClick={() => onUpdateElement(selectedElement.id, { textAlign: 'left' })}
+              className={`p-1 rounded cursor-pointer ${selectedElement.textAlign === 'left' ? 'bg-[#9a0002] text-white' : 'text-[#6e0d25] hover:bg-white'}`}
+              title="Align Left"
+            >
+              <AlignLeft className="w-3 h-3" />
+            </button>
+            <button
+              onClick={() => onUpdateElement(selectedElement.id, { textAlign: 'center' })}
+              className={`p-1 rounded cursor-pointer ${(!selectedElement.textAlign || selectedElement.textAlign === 'center') ? 'bg-[#9a0002] text-white' : 'text-[#6e0d25] hover:bg-white'}`}
+              title="Align Center"
+            >
+              <AlignCenter className="w-3 h-3" />
+            </button>
+            <button
+              onClick={() => onUpdateElement(selectedElement.id, { textAlign: 'right' })}
+              className={`p-1 rounded cursor-pointer ${selectedElement.textAlign === 'right' ? 'bg-[#9a0002] text-white' : 'text-[#6e0d25] hover:bg-white'}`}
+              title="Align Right"
+            >
+              <AlignRight className="w-3 h-3" />
+            </button>
+          </div>
+
+          <div className="w-px h-5 bg-[#ebdcd0] shrink-0" />
+
+          {/* Actions: Duplicate & Delete */}
+          <div className="flex items-center space-x-1 shrink-0">
+            <button
+              onClick={() => onDuplicateElement(selectedElement.id)}
+              className="p-1 rounded-lg hover:bg-[#faf4ec] text-[#6e0d25] hover:text-[#9a0002] transition-colors cursor-pointer"
+              title="Duplicate text"
+            >
+              <Copy className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onDeleteElement(selectedElement.id)}
+              className="p-1 rounded-lg hover:bg-[#ffe5e5] text-[#9a0002] transition-colors cursor-pointer"
+              title="Delete text"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ================= WORKSPACE ARENA ================= */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* ================= 1. DESKTOP CANVA TOOL RAIL (72px) ================= */}
@@ -1871,8 +2010,8 @@ export const CardEditorStudio = ({
               id="aura-card-element"
               className={`relative shadow-2xl transition-all border border-[#ebdcd0] ${
                 card.templateImage || card.theme?.templateImage
-                  ? 'h-[min(460px,calc(100vh-220px))] min-h-[280px] aspect-[9/16] max-w-[calc(100vw-32px)] rounded-lg'
-                  : 'w-[min(320px,calc(100vw-32px))] sm:w-[360px] md:w-[390px] h-[min(460px,calc(100vh-220px))] min-h-[280px] rounded-xl'
+                  ? 'w-[min(340px,calc(100vw-36px))] sm:w-[380px] md:w-[400px] h-[min(480px,calc(100vh-210px))] min-h-[300px] rounded-lg'
+                  : 'w-[min(340px,calc(100vw-36px))] sm:w-[380px] md:w-[400px] h-[min(480px,calc(100vh-210px))] min-h-[300px] rounded-xl'
               }`}
             >
               <InteractiveCanvas
