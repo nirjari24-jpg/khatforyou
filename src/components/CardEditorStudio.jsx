@@ -87,11 +87,8 @@ export const CardEditorStudio = ({
   // Default: null (CLOSED initially so the canvas has maximum space and is not congested!)
   const [activeDrawer, setActiveDrawer] = useState(null);
 
-  // Zoom level state - comfortable breathing room so editing box is never overly zoomed
-  const [zoomLevel, setZoomLevel] = useState(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) return 0.85;
-    return 0.95;
-  });
+  // Zoom level state (100% normal default)
+  const [zoomLevel, setZoomLevel] = useState(1);
 
   // Search filter inside drawer (e.g. for templates or stickers)
   const [searchQuery, setSearchQuery] = useState('');
@@ -2010,8 +2007,8 @@ export const CardEditorStudio = ({
               id="aura-card-element"
               className={`relative shadow-2xl transition-all border border-[#ebdcd0] ${
                 card.templateImage || card.theme?.templateImage
-                  ? 'w-[min(340px,calc(100vw-36px))] sm:w-[380px] md:w-[400px] h-[min(480px,calc(100vh-210px))] min-h-[300px] rounded-lg'
-                  : 'w-[min(340px,calc(100vw-36px))] sm:w-[380px] md:w-[400px] h-[min(480px,calc(100vh-210px))] min-h-[300px] rounded-xl'
+                  ? 'h-[calc(100vh-180px)] max-h-[500px] min-h-[300px] aspect-[9/16] max-w-[calc(100vw-76px)] rounded-lg'
+                  : 'w-[min(340px,calc(100vw-76px))] sm:w-[390px] md:w-[420px] h-[calc(100vh-180px)] max-h-[500px] min-h-[300px] rounded-xl'
               }`}
             >
               <InteractiveCanvas
@@ -2145,11 +2142,11 @@ export const CardEditorStudio = ({
             <div className="w-px h-3.5 bg-[#ebdcd0]" />
 
             <button
-              onClick={() => setZoomLevel(0.9)}
-              className="text-[10px] px-1.5 py-0.5 rounded-full hover:bg-[#fdeaea] transition-colors text-[#9a0002] font-bold"
-              title="Fit to Window"
+              onClick={() => setZoomLevel(1)}
+              className="text-[10px] px-1.5 py-0.5 rounded-full hover:bg-[#fdeaea] transition-colors text-[#9a0002] font-bold cursor-pointer"
+              title="Reset Zoom (100%)"
             >
-              Fit
+              Reset
             </button>
           </div>
         </main>

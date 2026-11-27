@@ -191,8 +191,8 @@ export const CardStage = ({
           id="aura-card-element"
           className={`relative transition-transform duration-300 shadow-2xl border-2 border-[#f8c8ce] ${
             card?.templateImage || theme?.templateImage
-              ? 'w-[min(340px,calc(100vw-36px))] sm:w-[380px] md:w-[400px] h-[min(480px,calc(100vh-190px))] min-h-[300px] rounded-lg'
-              : 'w-full max-w-[380px] sm:max-w-[400px] h-[min(480px,calc(100vh-190px))] min-h-[300px] rounded-xl'
+              ? 'h-[calc(100vh-180px)] max-h-[500px] min-h-[300px] aspect-[9/16] rounded-lg'
+              : 'w-full max-w-[390px] sm:max-w-[420px] h-[calc(100vh-180px)] max-h-[500px] min-h-[300px] rounded-xl'
           }`}
           style={{
             transform: `scale(${zoomLevel})`,
