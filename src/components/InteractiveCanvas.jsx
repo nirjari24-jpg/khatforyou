@@ -505,283 +505,177 @@ export const InteractiveCanvas = ({
             {/* Selection Bounding Box & Transform Handles */}
             {isSelected && isInteractive && (
               <>
-                {/* Top Floating Action Toolbar - Placed cleanly above element without colliding */}
-                <div
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onTouchStart={(e) => e.stopPropagation()}
-                  className={`absolute ${(el.y || 50) < 18 ? 'top-[calc(100%+14px)]' : '-top-12'
-                    } left-1/2 -translate-x-1/2 flex items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 py-1 shadow-2xl z-50 animate-scaleUp whitespace-nowrap text-xs text-[#4a0717] max-w-[calc(100vw-32px)] overflow-x-auto no-scrollbar`}
-                  style={{ transform: `translateX(-50%) rotate(-${rotation}deg)` }}
-                >
-                  {/* TEXT CONTEXTUAL CONTROLS */}
-                  {el.type === 'text' && (
-                    <>
-                      <span
-                        onMouseDown={(e) => handleStartMove(e, el)}
-                        onTouchStart={(e) => handleStartMove(e, el)}
-                        className="text-[#883144] cursor-grab active:cursor-grabbing flex items-center p-1 hover:bg-[#faf4ec] rounded-full"
-                        title="Drag element to place"
-                      >
-                        <Move className="w-3.5 h-3.5" />
-                      </span>
-
-                      {/* Edit Button */}
-                      <button
-                        onClick={() => setEditingTextId(el.id)}
-                        className="flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#fdeaea] hover:bg-[#fad4dc] text-[#9a0002] font-bold text-xs transition-colors shadow-xs"
-                        title="Edit text content (or double click)"
-                      >
-                        <Edit3 className="w-3 h-3" />
-                        <span>Edit</span>
-                      </button>
-
-                      {/* Font Size Stepper */}
-                      <div className="flex items-center space-x-1 bg-[#faf4ec] rounded-full px-2 py-0.5 border border-[#ebdcd0]">
-                        <button
-                          onClick={() => {
-                            const newSz = Math.max(10, (el.fontSize || 20) - 2);
-                            onUpdateElement(el.id, { fontSize: newSz });
-                          }}
-                          className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
-                          title="Smaller text"
-                        >
-                          -
-                        </button>
-                        <span className="text-xs font-bold px-1 text-[#4a0717] min-w-[28px] text-center font-mono">
-                          {el.fontSize || 20}px
+                {/* Top Floating Pill: If Text -> ONLY Edit button; If Image/Sticker -> contextual floating toolbar */}
+                {el.type === 'text' ? (
+                  <div
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    className={`absolute ${(el.y || 50) < 18 ? 'top-[calc(100%+12px)]' : '-top-11'
+                      } left-1/2 -translate-x-1/2 z-50 animate-scaleUp select-none`}
+                    style={{ transform: `translateX(-50%) rotate(-${rotation}deg)` }}
+                  >
+                    <button
+                      onClick={() => setEditingTextId(el.id)}
+                      className="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#fffdf9] hover:bg-[#fdeaea] text-[#9a0002] border border-[#ebdcd0] font-bold text-xs transition-all shadow-md cursor-pointer active:scale-95 whitespace-nowrap"
+                      title="Edit text content (or double click)"
+                    >
+                      <Edit3 className="w-3.5 h-3.5 text-[#9a0002]" />
+                      <span>Edit</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    className={`absolute ${(el.y || 50) < 18 ? 'top-[calc(100%+14px)]' : '-top-12'
+                      } left-1/2 -translate-x-1/2 flex items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 py-1 shadow-2xl z-50 animate-scaleUp whitespace-nowrap text-xs text-[#4a0717]`}
+                    style={{ transform: `translateX(-50%) rotate(-${rotation}deg)` }}
+                  >
+                    {/* IMAGE CONTEXTUAL CONTROLS */}
+                    {el.type === 'image' && (
+                      <>
+                        <span className="text-[#883144] cursor-move flex items-center pr-1" title="Drag image to place">
+                          <Move className="w-3.5 h-3.5" />
                         </span>
-                        <button
-                          onClick={() => {
-                            const newSz = Math.min(84, (el.fontSize || 20) + 2);
-                            onUpdateElement(el.id, { fontSize: newSz });
-                          }}
-                          className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
-                          title="Larger text"
-                        >
-                          +
-                        </button>
-                      </div>
 
-                      {/* Cute Fonts Dropdown (15 Fonts Matching Reference) */}
-                      <select
-                        value={resolveFontFamily(el.fontFamily || font.class)}
-                        onChange={(e) => onUpdateElement(el.id, { fontFamily: e.target.value })}
-                        className="bg-[#faf4ec] border border-[#ebdcd0] rounded-full px-2 py-0.5 text-xs font-medium text-[#4a0717] focus:outline-none max-w-[135px] truncate"
-                        title="Choose Cute Font"
-                      >
-                        {FONTS.map((f) => (
-                          <option key={f.id} value={f.family} style={{ fontFamily: f.family }}>
-                            {f.name}
-                          </option>
-                        ))}
-                      </select>
-
-                      {/* Bold Toggle */}
-                      <button
-                        onClick={() => onUpdateElement(el.id, { fontWeight: el.fontWeight === 'bold' ? 'normal' : 'bold' })}
-                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${el.fontWeight === 'bold' ? 'bg-[#9a0002] text-white' : 'hover:bg-[#fdeaea] text-[#6e0d25]'
-                          }`}
-                        title="Bold"
-                      >
-                        B
-                      </button>
-
-                      {/* Italic Toggle */}
-                      <button
-                        onClick={() => onUpdateElement(el.id, { fontStyle: el.fontStyle === 'italic' ? 'normal' : 'italic' })}
-                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs italic ${el.fontStyle === 'italic' ? 'bg-[#9a0002] text-white' : 'hover:bg-[#fdeaea] text-[#6e0d25]'
-                          }`}
-                        title="Italic"
-                      >
-                        I
-                      </button>
-
-                      {/* Alignment Stepper */}
-                      <div className="flex items-center bg-[#faf4ec] rounded-full p-0.5 border border-[#ebdcd0]">
-                        <button
-                          onClick={() => onUpdateElement(el.id, { textAlign: 'left' })}
-                          className={`p-1 rounded-full ${el.textAlign === 'left' ? 'bg-[#9a0002] text-white' : 'text-[#6e0d25] hover:bg-white'}`}
-                          title="Align Left"
-                        >
-                          <AlignLeft className="w-3 h-3" />
-                        </button>
-                        <button
-                          onClick={() => onUpdateElement(el.id, { textAlign: 'center' })}
-                          className={`p-1 rounded-full ${(!el.textAlign || el.textAlign === 'center') ? 'bg-[#9a0002] text-white' : 'text-[#6e0d25] hover:bg-white'}`}
-                          title="Align Center"
-                        >
-                          <AlignCenter className="w-3 h-3" />
-                        </button>
-                        <button
-                          onClick={() => onUpdateElement(el.id, { textAlign: 'right' })}
-                          className={`p-1 rounded-full ${el.textAlign === 'right' ? 'bg-[#9a0002] text-white' : 'text-[#6e0d25] hover:bg-white'}`}
-                          title="Align Right"
-                        >
-                          <AlignRight className="w-3 h-3" />
-                        </button>
-                      </div>
-
-                      <div className="flex items-center space-x-1 pl-1">
-                        {['#9a0002', '#3b0914', '#c81e3b', '#78350f', '#166534', '#ffffff'].map((c) => (
+                        {/* Image Size Stepper */}
+                        <div className="flex items-center space-x-1 bg-[#faf4ec] rounded-full px-2 py-0.5 border border-[#ebdcd0]">
                           <button
-                            key={c}
-                            onClick={() => onUpdateElement(el.id, { color: c })}
-                            className={`w-3.5 h-3.5 rounded-full border border-black/15 transition-transform ${el.color === c ? 'scale-125 ring-2 ring-[#9a0002]' : 'hover:scale-110'
-                              }`}
-                            style={{ backgroundColor: c }}
-                            title={c}
+                            onClick={() => {
+                              const curW = el.width || 180;
+                              const curH = el.height || 180;
+                              const newW = Math.max(60, curW - 20);
+                              const newH = Math.max(60, Math.round(curH * (newW / curW)));
+                              onUpdateElement(el.id, { width: newW, height: newH });
+                            }}
+                            className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
+                            title="Smaller photo"
+                          >
+                            -
+                          </button>
+                          <span className="text-xs font-bold px-1 text-[#4a0717] min-w-[38px] text-center font-mono">
+                            {Math.round(el.width || 180)}px
+                          </span>
+                          <button
+                            onClick={() => {
+                              const curW = el.width || 180;
+                              const curH = el.height || 180;
+                              const newW = Math.min(420, curW + 20);
+                              const newH = Math.min(420, Math.round(curH * (newW / curW)));
+                              onUpdateElement(el.id, { width: newW, height: newH });
+                            }}
+                            className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
+                            title="Larger photo"
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        <select
+                          value={el.frame || 'polaroid'}
+                          onChange={(e) => onUpdateElement(el.id, { frame: e.target.value })}
+                          className="bg-[#faf4ec] border border-[#ebdcd0] rounded-full px-2 py-0.5 text-xs font-medium text-[#4a0717] focus:outline-none"
+                        >
+                          <option value="polaroid">Polaroid</option>
+                          <option value="scallop">Scallop</option>
+                          <option value="cherry-border">Cherry Frame</option>
+                          <option value="heart">Heart</option>
+                          <option value="washi-tape">Tape</option>
+                          <option value="none">Clean</option>
+                        </select>
+
+                        <label className="cursor-pointer px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#9a0002] font-bold text-[11px] hover:bg-[#fad4dc] transition-colors flex items-center space-x-1">
+                          <Upload className="w-3 h-3" />
+                          <span>Replace</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const processed = await processUploadedImage(file, 900, 0.85);
+                              onUpdateElement(el.id, { url: processed.url });
+                            }}
                           />
-                        ))}
-                      </div>
+                        </label>
 
-                      <div className="w-px h-3.5 bg-[#ebdcd0]" />
-                    </>
-                  )}
+                        <div className="w-px h-3.5 bg-[#ebdcd0]" />
+                      </>
+                    )}
 
-                  {/* IMAGE CONTEXTUAL CONTROLS */}
-                  {el.type === 'image' && (
-                    <>
-                      <span className="text-[#883144] cursor-move flex items-center pr-1" title="Drag image to place">
-                        <Move className="w-3.5 h-3.5" />
-                      </span>
-
-                      {/* Image Size Stepper */}
-                      <div className="flex items-center space-x-1 bg-[#faf4ec] rounded-full px-2 py-0.5 border border-[#ebdcd0]">
-                        <button
-                          onClick={() => {
-                            const curW = el.width || 180;
-                            const curH = el.height || 180;
-                            const newW = Math.max(60, curW - 20);
-                            const newH = Math.max(60, Math.round(curH * (newW / curW)));
-                            onUpdateElement(el.id, { width: newW, height: newH });
-                          }}
-                          className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
-                          title="Smaller photo"
-                        >
-                          -
-                        </button>
-                        <span className="text-xs font-bold px-1 text-[#4a0717] min-w-[38px] text-center font-mono">
-                          {Math.round(el.width || 180)}px
+                    {/* STICKER CONTEXTUAL CONTROLS */}
+                    {el.type === 'sticker' && (
+                      <>
+                        <span className="text-[#883144] cursor-move flex items-center pr-1" title="Drag sticker to place">
+                          <Move className="w-3.5 h-3.5" />
                         </span>
-                        <button
-                          onClick={() => {
-                            const curW = el.width || 180;
-                            const curH = el.height || 180;
-                            const newW = Math.min(420, curW + 20);
-                            const newH = Math.min(420, Math.round(curH * (newW / curW)));
-                            onUpdateElement(el.id, { width: newW, height: newH });
-                          }}
-                          className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
-                          title="Larger photo"
-                        >
-                          +
-                        </button>
-                      </div>
+                        <div className="flex items-center space-x-1 bg-[#faf4ec] rounded-full px-2 py-0.5 border border-[#ebdcd0]">
+                          <button
+                            onClick={() => {
+                              const newSz = Math.max(20, (el.fontSize || 48) - 6);
+                              onUpdateElement(el.id, { fontSize: newSz, width: newSz * 1.3, height: newSz * 1.3 });
+                            }}
+                            className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
+                            title="Smaller sticker"
+                          >
+                            -
+                          </button>
+                          <span className="text-xs font-bold px-1 text-[#4a0717] font-mono">
+                            {el.fontSize || 48}px
+                          </span>
+                          <button
+                            onClick={() => {
+                              const newSz = Math.min(140, (el.fontSize || 48) + 6);
+                              onUpdateElement(el.id, { fontSize: newSz, width: newSz * 1.3, height: newSz * 1.3 });
+                            }}
+                            className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
+                            title="Larger sticker"
+                          >
+                            +
+                          </button>
+                        </div>
 
-                      <select
-                        value={el.frame || 'polaroid'}
-                        onChange={(e) => onUpdateElement(el.id, { frame: e.target.value })}
-                        className="bg-[#faf4ec] border border-[#ebdcd0] rounded-full px-2 py-0.5 text-xs font-medium text-[#4a0717] focus:outline-none"
-                      >
-                        <option value="polaroid">Polaroid</option>
-                        <option value="scallop">Scallop</option>
-                        <option value="cherry-border">Cherry Frame</option>
-                        <option value="heart">Heart</option>
-                        <option value="washi-tape">Tape</option>
-                        <option value="none">Clean</option>
-                      </select>
+                        <div className="w-px h-3.5 bg-[#ebdcd0]" />
+                      </>
+                    )}
 
-                      <label className="cursor-pointer px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#9a0002] font-bold text-[11px] hover:bg-[#fad4dc] transition-colors flex items-center space-x-1">
-                        <Upload className="w-3 h-3" />
-                        <span>Replace</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
-                            const processed = await processUploadedImage(file, 900, 0.85);
-                            onUpdateElement(el.id, { url: processed.url });
-                          }}
-                        />
-                      </label>
+                    {/* COMMON ACTIONS */}
+                    <button
+                      onClick={() => onDuplicateElement(el.id)}
+                      className="p-1 rounded-full hover:bg-[#fdeaea] text-[#6e0d25] transition-colors"
+                      title="Duplicate"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
 
-                      <div className="w-px h-3.5 bg-[#ebdcd0]" />
-                    </>
-                  )}
+                    <button
+                      onClick={() => onReorderElement(el.id, 'forward')}
+                      className="p-1 rounded-full hover:bg-[#fdeaea] text-[#6e0d25] transition-colors"
+                      title="Bring Forward"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
 
-                  {/* STICKER CONTEXTUAL CONTROLS */}
-                  {el.type === 'sticker' && (
-                    <>
-                      <span className="text-[#883144] cursor-move flex items-center pr-1" title="Drag sticker to place">
-                        <Move className="w-3.5 h-3.5" />
-                      </span>
-                      <div className="flex items-center space-x-1 bg-[#faf4ec] rounded-full px-2 py-0.5 border border-[#ebdcd0]">
-                        <button
-                          onClick={() => {
-                            const newSz = Math.max(20, (el.fontSize || 48) - 6);
-                            onUpdateElement(el.id, { fontSize: newSz, width: newSz * 1.3, height: newSz * 1.3 });
-                          }}
-                          className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
-                          title="Smaller sticker"
-                        >
-                          -
-                        </button>
-                        <span className="text-xs font-bold px-1 text-[#4a0717] font-mono">
-                          {el.fontSize || 48}px
-                        </span>
-                        <button
-                          onClick={() => {
-                            const newSz = Math.min(140, (el.fontSize || 48) + 6);
-                            onUpdateElement(el.id, { fontSize: newSz, width: newSz * 1.3, height: newSz * 1.3 });
-                          }}
-                          className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-sm text-[#6e0d25] hover:bg-white active:scale-95"
-                          title="Larger sticker"
-                        >
-                          +
-                        </button>
-                      </div>
+                    <button
+                      onClick={() => onReorderElement(el.id, 'backward')}
+                      className="p-1 rounded-full hover:bg-[#fdeaea] text-[#6e0d25] transition-colors"
+                      title="Send Backward"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
 
-                      <div className="w-px h-3.5 bg-[#ebdcd0]" />
-                    </>
-                  )}
+                    <div className="w-px h-3.5 bg-[#ebdcd0]" />
 
-                  {/* COMMON ACTIONS */}
-                  <button
-                    onClick={() => onDuplicateElement(el.id)}
-                    className="p-1 rounded-full hover:bg-[#fdeaea] text-[#6e0d25] transition-colors"
-                    title="Duplicate"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    onClick={() => onReorderElement(el.id, 'forward')}
-                    className="p-1 rounded-full hover:bg-[#fdeaea] text-[#6e0d25] transition-colors"
-                    title="Bring Forward"
-                  >
-                    <ArrowUp className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    onClick={() => onReorderElement(el.id, 'backward')}
-                    className="p-1 rounded-full hover:bg-[#fdeaea] text-[#6e0d25] transition-colors"
-                    title="Send Backward"
-                  >
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
-
-                  <div className="w-px h-3.5 bg-[#ebdcd0]" />
-
-                  <button
-                    onClick={() => onDeleteElement(el.id)}
-                    className="p-1 rounded-full hover:bg-[#ffe5e5] text-[#9a0002] transition-colors"
-                    title="Delete Element"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                    <button
+                      onClick={() => onDeleteElement(el.id)}
+                      className="p-1 rounded-full hover:bg-[#ffe5e5] text-[#9a0002] transition-colors"
+                      title="Delete Element"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
 
                 {/* Canva Selection Handles (Hidden while actively typing so cursor isn't blocked) */}
                 {!isEditing && (
