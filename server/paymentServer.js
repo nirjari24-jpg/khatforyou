@@ -160,6 +160,16 @@ export async function handleApiRequest(req, res) {
   };
 
   const readBody = () => new Promise((resolve, reject) => {
+    if (req.body && typeof req.body === 'object') {
+      return resolve(req.body);
+    }
+    if (typeof req.body === 'string') {
+      try {
+        return resolve(JSON.parse(req.body || '{}'));
+      } catch (e) {
+        return reject(new Error('Invalid JSON format'));
+      }
+    }
     let body = '';
     req.on('data', chunk => { body += chunk; });
     req.on('end', () => {
