@@ -912,8 +912,8 @@ export const AnimatedEditorView = ({
 
       {/* ================= WORKSPACE ARENA ================= */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* ================= 1. SLIM CANVA TOOL RAIL (72px) ================= */}
-        <aside className="w-14 sm:w-[72px] bg-[#6e0d25] text-[#fff0f2] flex flex-col items-center py-2 sm:py-3 space-y-1 shrink-0 z-30 shadow-md select-none border-r border-[#881030]">
+        {/* ================= 1. DESKTOP CANVA TOOL RAIL (72px) ================= */}
+        <aside className="hidden sm:flex sm:w-[72px] bg-[#6e0d25] text-[#fff0f2] flex-col items-center py-2 sm:py-3 space-y-1 shrink-0 z-30 shadow-md select-none border-r border-[#881030]">
           {toolRailItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeDrawer === item.id;
@@ -921,7 +921,7 @@ export const AnimatedEditorView = ({
               <button
                 key={item.id}
                 onClick={() => handleToggleDrawer(item.id)}
-                className={`w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-2xl flex flex-col items-center justify-center space-y-0.5 sm:space-y-1 text-xs font-semibold transition-all relative group ${isActive
+                className={`w-[60px] h-[60px] rounded-2xl flex flex-col items-center justify-center space-y-1 text-xs font-semibold transition-all relative group ${isActive
                     ? 'bg-[#fff5f6] text-[#6e0d25] shadow-lg shadow-black/15 font-bold'
                     : 'text-[#f8c8ce] hover:bg-[#881030]/60 hover:text-white'
                   }`}
@@ -929,22 +929,22 @@ export const AnimatedEditorView = ({
               >
                 {/* Active indicator bar */}
                 {isActive && (
-                  <span className="absolute left-0 top-2 bottom-2 sm:top-3 sm:bottom-3 w-1 bg-[#9a0002] rounded-r-full" />
+                  <span className="absolute left-0 top-3 bottom-3 w-1 bg-[#9a0002] rounded-r-full" />
                 )}
-                <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${isActive ? 'text-[#9a0002]' : 'text-[#f8c8ce]'}`} />
-                <span className="text-[9px] sm:text-[10px] tracking-tight">{item.label}</span>
+                <Icon className={`w-5 h-5 ${isActive ? 'text-[#9a0002]' : 'text-[#f8c8ce]'}`} />
+                <span className="text-[10px] tracking-tight">{item.label}</span>
               </button>
             );
           })}
         </aside>
 
-        {/* ================= 2. COLLAPSIBLE FLYOUT DRAWER (340px) ================= */}
-        {/* Opens right next to the rail, responsive for mobile! */}
+        {/* ================= 2. COLLAPSIBLE FLYOUT DRAWER (340px / Mobile Bottom Sheet) ================= */}
+        {/* Opens right next to the rail on desktop, or as sliding sheet on mobile! */}
         <div
-          className={`z-40 transition-all duration-300 ease-in-out shrink-0 flex ${
+          className={`z-50 transition-all duration-300 ease-in-out shrink-0 flex ${
             activeDrawer
-              ? 'fixed md:relative left-14 sm:left-[72px] md:left-0 top-14 md:top-0 bottom-0 w-[calc(100vw-56px)] sm:w-[340px] max-w-[340px]'
-              : 'w-0'
+              ? 'fixed inset-x-0 bottom-14 sm:bottom-0 sm:relative top-auto sm:top-0 h-[65vh] max-h-[480px] sm:h-full sm:max-h-none w-full sm:w-[340px] max-w-full sm:max-w-[340px] rounded-t-2xl sm:rounded-none opacity-100'
+              : 'w-0 h-0 opacity-0 pointer-events-none'
           }`}
         >
           {activeDrawer && (
@@ -2303,6 +2303,28 @@ export const AnimatedEditorView = ({
           </div>
         </main>
       </div>
+
+      {/* Mobile Canva Bottom Tool Rail (< sm) */}
+      <nav className="flex sm:hidden w-full bg-[#6e0d25] text-[#fff0f2] items-center space-x-1 px-2 py-1.5 shrink-0 z-30 shadow-lg border-t border-[#881030] overflow-x-auto no-scrollbar justify-between">
+        {toolRailItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeDrawer === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => handleToggleDrawer(item.id)}
+              className={`flex flex-col items-center justify-center px-2 py-1 rounded-xl shrink-0 min-w-[48px] transition-all ${
+                isActive
+                  ? 'bg-[#fff5f6] text-[#6e0d25] shadow-xs font-bold'
+                  : 'text-[#f8c8ce] hover:bg-[#881030]/60 active:scale-95'
+              }`}
+            >
+              <Icon className={`w-4 h-4 ${isActive ? 'text-[#9a0002]' : 'text-[#f8c8ce]'}`} />
+              <span className="text-[9px] tracking-tight mt-0.5">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* ================= MODALS ================= */}
       <StoryPromptModal

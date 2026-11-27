@@ -490,19 +490,6 @@ export const InteractiveCanvas = ({
               zIndex: isSelected ? 50 : zIndex
             }}
           >
-            {/* Top Quick Drag Badge for Instant Placement */}
-            {isSelected && isInteractive && !isEditing && (
-              <div
-                onMouseDown={(e) => handleStartMove(e, el)}
-                onTouchStart={(e) => handleStartMove(e, el)}
-                className="absolute -top-7 left-1/2 -translate-x-1/2 flex items-center space-x-1 px-2 py-0.5 bg-[#9a0002] text-white rounded-full text-[10px] font-bold cursor-grab active:cursor-grabbing shadow-md z-40 hover:scale-105 transition-transform whitespace-nowrap select-none"
-                title="Click and drag to reposition anywhere on the card"
-              >
-                <Move className="w-2.5 h-2.5" />
-                <span>Drag to Move</span>
-              </div>
-            )}
-
             {/* Element Body */}
             <div className="w-full h-full relative">
               {el.type === 'image' && renderImageElement(el, isSelected)}
@@ -513,12 +500,12 @@ export const InteractiveCanvas = ({
             {/* Selection Bounding Box & Transform Handles */}
             {isSelected && isInteractive && (
               <>
-                {/* Top/Bottom Floating Action Toolbar - Placed to never get clipped */}
+                {/* Top Floating Action Toolbar - Placed cleanly above element without colliding */}
                 <div
                   onMouseDown={(e) => e.stopPropagation()}
                   onTouchStart={(e) => e.stopPropagation()}
                   className={`absolute ${
-                    (el.y || 50) < 22 ? 'top-[calc(100%+14px)]' : '-top-14'
+                    (el.y || 50) < 18 ? 'top-[calc(100%+14px)]' : '-top-12'
                   } left-1/2 -translate-x-1/2 flex items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 py-1 shadow-2xl z-50 animate-scaleUp whitespace-nowrap text-xs text-[#4a0717]`}
                   style={{ transform: `translateX(-50%) rotate(-${rotation}deg)` }}
                 >
@@ -798,17 +785,17 @@ export const InteractiveCanvas = ({
                 {/* Canva Selection Handles (Hidden while actively typing so cursor isn't blocked) */}
                 {!isEditing && (
                   <>
-                    {/* Top Rotation Handle */}
+                    {/* Bottom Rotation Handle (Canva / Figma style - positioned below element to eliminate top collision) */}
                     <div
                       onMouseDown={(e) => handleStartRotate(e, el)}
                       onTouchStart={(e) => handleStartRotate(e, el)}
-                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 bg-[#fffdf9] border-2 border-[#9a0002] rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md z-40 hover:scale-125 transition-transform"
+                      className="absolute -bottom-9 left-1/2 -translate-x-1/2 w-6 h-6 bg-[#fffdf9] border-2 border-[#9a0002] rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md z-40 hover:scale-125 transition-transform"
                       title="Drag to Rotate"
                     >
-                      <RotateCw className="w-2.5 h-2.5 text-[#9a0002]" />
+                      <RotateCw className="w-3 h-3 text-[#9a0002]" />
                     </div>
-                    {/* Connecting Line to Rotation Handle */}
-                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-[#9a0002]" />
+                    {/* Connecting Line to Bottom Rotation Handle */}
+                    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-0.5 h-3 bg-[#9a0002]/60" />
 
                     {/* 2 Canva Side Pill Handles for Text Elements (Reflow / adjust text width) */}
                     {el.type === 'text' && (
@@ -831,19 +818,6 @@ export const InteractiveCanvas = ({
                           title="Drag side to adjust width & text wrapping"
                         >
                           <div className="w-0.5 h-3 bg-[#9a0002] rounded-full" />
-                        </div>
-
-                        {/* Quick Double Click to Type Hint Badge */}
-                        <div
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingTextId(el.id);
-                          }}
-                          className="absolute -bottom-7 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#fffdf9]/95 border border-[#ebdcd0] text-[#6e0d25] hover:text-[#9a0002] text-[10px] font-bold shadow-md cursor-pointer flex items-center space-x-1 z-40 whitespace-nowrap active:scale-95 transition-all select-none"
-                          title="Double-click or click here to type"
-                        >
-                          <Edit3 className="w-2.5 h-2.5 text-[#9a0002]" />
-                          <span>Double-click to type</span>
                         </div>
                       </>
                     )}

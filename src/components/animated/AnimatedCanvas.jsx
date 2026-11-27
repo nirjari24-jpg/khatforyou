@@ -1233,20 +1233,8 @@ export const AnimatedCanvas = ({
                               <div className="w-0.5 h-3 bg-[#9a0002] rounded-full" />
                             </div>
 
-                            {/* Quick Double-Click to Type Badge */}
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingTextId(el.id);
-                              }}
-                              className="absolute -bottom-7 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#fffdf9]/95 border border-[#ebdcd0] text-[#6e0d25] hover:text-[#9a0002] text-[10px] font-bold shadow-md cursor-pointer flex items-center space-x-1 z-40 whitespace-nowrap active:scale-95 transition-all select-none"
-                              title="Double-click or click here to type"
-                            >
-                              <Edit3 className="w-2.5 h-2.5 text-[#9a0002]" />
-                              <span>Double-click to type</span>
-                            </div>
-                          </>
-                        )}
+                            </>
+                          )}
 
                         {/* 4 Corner Resize Handles */}
                         <div
@@ -1282,16 +1270,16 @@ export const AnimatedCanvas = ({
                           <div className="w-1.5 h-1.5 bg-[#9a0002] rounded-full" />
                         </div>
 
-                        {/* Rotate Handle (Top-Center) */}
+                        {/* Rotate Handle (Bottom-Center - Canva / Figma standard) */}
                         <div
                           onMouseDown={(e) => handleStartRotate(e, el)}
                           onTouchStart={(e) => handleStartRotate(e, el)}
-                          className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 bg-[#fffdf9] border-2 border-[#9a0002] text-[#9a0002] rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md hover:scale-125 transition-transform z-40"
+                          className="absolute -bottom-9 left-1/2 -translate-x-1/2 w-6 h-6 bg-[#fffdf9] border-2 border-[#9a0002] text-[#9a0002] rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md hover:scale-125 transition-transform z-40"
                           title="Drag to rotate"
                         >
-                          <RotateCw className="w-2.5 h-2.5" />
+                          <RotateCw className="w-3 h-3" />
                         </div>
-                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-[#9a0002]" />
+                        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-0.5 h-3 bg-[#9a0002]/60" />
                       </>
                     )}
                   </>
