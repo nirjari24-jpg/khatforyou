@@ -432,13 +432,12 @@ export const InteractiveCanvas = ({
         <>
           {/* Gingham Background Pattern Layer */}
           <div
-            className={`absolute inset-0 pointer-events-none opacity-30 ${
-              theme.cardPattern === 'gingham-red'
+            className={`absolute inset-0 pointer-events-none opacity-30 ${theme.cardPattern === 'gingham-red'
                 ? 'bg-gingham-red'
                 : theme.cardPattern === 'gingham-vanilla'
-                ? 'bg-gingham-vanilla'
-                : 'bg-gingham-pink'
-            }`}
+                  ? 'bg-gingham-vanilla'
+                  : 'bg-gingham-pink'
+              }`}
           />
 
           {/* Decorative Scallop Frame Border */}
@@ -477,9 +476,8 @@ export const InteractiveCanvas = ({
                 setEditingTextId(el.id);
               }
             }}
-            className={`absolute transition-shadow ${
-              isSelected ? 'ring-2 ring-[#9a0002] ring-offset-2 ring-offset-[#fffdf9]' : ''
-            } ${isEditing ? 'cursor-text' : isSelected ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+            className={`absolute transition-shadow ${isSelected ? 'ring-2 ring-[#9a0002] ring-offset-2 ring-offset-[#fffdf9]' : ''
+              } ${isEditing ? 'cursor-text' : isSelected ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
             style={{
               left: `${el.x}%`,
               top: `${el.y}%`,
@@ -504,9 +502,8 @@ export const InteractiveCanvas = ({
                 <div
                   onMouseDown={(e) => e.stopPropagation()}
                   onTouchStart={(e) => e.stopPropagation()}
-                  className={`absolute ${
-                    (el.y || 50) < 18 ? 'top-[calc(100%+14px)]' : '-top-12'
-                  } left-1/2 -translate-x-1/2 flex items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 py-1 shadow-2xl z-50 animate-scaleUp whitespace-nowrap text-xs text-[#4a0717]`}
+                  className={`absolute ${(el.y || 50) < 18 ? 'top-[calc(100%+14px)]' : '-top-12'
+                    } left-1/2 -translate-x-1/2 flex items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 py-1 shadow-2xl z-50 animate-scaleUp whitespace-nowrap text-xs text-[#4a0717]`}
                   style={{ transform: `translateX(-50%) rotate(-${rotation}deg)` }}
                 >
                   {/* TEXT CONTEXTUAL CONTROLS */}
@@ -575,9 +572,8 @@ export const InteractiveCanvas = ({
                       {/* Bold Toggle */}
                       <button
                         onClick={() => onUpdateElement(el.id, { fontWeight: el.fontWeight === 'bold' ? 'normal' : 'bold' })}
-                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
-                          el.fontWeight === 'bold' ? 'bg-[#9a0002] text-white' : 'hover:bg-[#fdeaea] text-[#6e0d25]'
-                        }`}
+                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${el.fontWeight === 'bold' ? 'bg-[#9a0002] text-white' : 'hover:bg-[#fdeaea] text-[#6e0d25]'
+                          }`}
                         title="Bold"
                       >
                         B
@@ -586,9 +582,8 @@ export const InteractiveCanvas = ({
                       {/* Italic Toggle */}
                       <button
                         onClick={() => onUpdateElement(el.id, { fontStyle: el.fontStyle === 'italic' ? 'normal' : 'italic' })}
-                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs italic ${
-                          el.fontStyle === 'italic' ? 'bg-[#9a0002] text-white' : 'hover:bg-[#fdeaea] text-[#6e0d25]'
-                        }`}
+                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs italic ${el.fontStyle === 'italic' ? 'bg-[#9a0002] text-white' : 'hover:bg-[#fdeaea] text-[#6e0d25]'
+                          }`}
                         title="Italic"
                       >
                         I
@@ -624,9 +619,8 @@ export const InteractiveCanvas = ({
                           <button
                             key={c}
                             onClick={() => onUpdateElement(el.id, { color: c })}
-                            className={`w-3.5 h-3.5 rounded-full border border-black/15 transition-transform ${
-                              el.color === c ? 'scale-125 ring-2 ring-[#9a0002]' : 'hover:scale-110'
-                            }`}
+                            className={`w-3.5 h-3.5 rounded-full border border-black/15 transition-transform ${el.color === c ? 'scale-125 ring-2 ring-[#9a0002]' : 'hover:scale-110'
+                              }`}
                             style={{ backgroundColor: c }}
                             title={c}
                           />
