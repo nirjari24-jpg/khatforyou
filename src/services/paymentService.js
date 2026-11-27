@@ -210,10 +210,11 @@ export const isItemPaid = (itemId) => {
  * Submit payment reference / UTR to backend server for verification.
  * Leaves creation locked in 'pending' state. NEVER approves on client side.
  */
-export const submitPaymentForVerification = async (itemId, { utr = '', amount, type = 'card', title, orderId } = {}) => {
+export const submitPaymentForVerification = async (itemId, { utr = '', payerName = '', amount, type = 'card', title, orderId } = {}) => {
   if (!itemId) return null;
 
-  const cleanUtr = (utr || '').trim().replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  const rawInput = (payerName || utr || '').trim();
+  const cleanUtr = rawInput.replace(/[^a-zA-Z0-9 _-]/g, '').toUpperCase();
   const expectedAmount = amount || getItemPrice(type);
 
   // 1. Send to backend server
@@ -225,7 +226,8 @@ export const submitPaymentForVerification = async (itemId, { utr = '', amount, t
       orderId,
       itemType: type,
       amount: expectedAmount,
-      utr: cleanUtr
+      utr: cleanUtr,
+      payerName: rawInput
     })
   });
 
@@ -246,6 +248,7 @@ export const submitPaymentForVerification = async (itemId, { utr = '', amount, t
     itemTitle: title || getItemTitle(type),
     amount: expectedAmount,
     utr: cleanUtr || 'SUBMITTED_NO_UTR',
+    payerName: rawInput,
     status: PAYMENT_STATUS.PENDING,
     createdAt: new Date().toISOString(),
     notes: 'Awaiting admin verification against bank statement'

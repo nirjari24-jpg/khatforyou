@@ -303,18 +303,21 @@ export async function handleApiRequest(req, res) {
 
     // ------------------------------------------------------------------------
     // 3. POST /api/payment/submit-utr
-    // Records 12-digit UPI reference for owner bank statement verification
-    // STRICT RULE: Submitting UTR NEVER transitions order to 'paid'!
+    // Records UPI name or reference for owner bank statement verification
+    // STRICT RULE: Submitting verification NEVER transitions order to 'paid'!
     // ------------------------------------------------------------------------
     if (pathname === '/api/payment/submit-utr' && method === 'POST') {
       const body = await readBody();
-      const { itemId, orderId, itemType = 'card', amount, utr = '' } = body;
+      const { itemId, orderId, itemType = 'card', amount, utr = '', payerName = '' } = body;
 
-      const cleanUtr = (utr || '').trim().replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-      if (!itemId || cleanUtr.length < 6 || cleanUtr.length > 20) {
+      const rawInput = (payerName || utr || '').trim();
+      const isDigitsOnly = /^\d+$/.test(rawInput);
+      const cleanUtr = rawInput.replace(/[^a-zA-Z0-9 _-]/g, '').toUpperCase();
+
+      if (!itemId || (isDigitsOnly && cleanUtr.length < 6) || cleanUtr.length < 3 || cleanUtr.length > 50) {
         return jsonResponse(400, {
           success: false,
-          error: 'Valid itemId and minimum 6-digit UPI transaction reference (UTR) are required'
+          error: 'Valid itemId and minimum 3 characters UPI name or reference are required'
         });
       }
 
@@ -359,6 +362,7 @@ export async function handleApiRequest(req, res) {
 
       // Explicitly set status to 'pending' — NEVER 'paid'!
       order.utr = cleanUtr;
+      order.payerName = rawInput;
       order.amount = expectedAmount;
       order.itemType = itemType;
       order.status = 'pending';

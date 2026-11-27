@@ -8,7 +8,8 @@ import {
   Clock,
   Lock,
   RotateCcw,
-  ExternalLink
+  ExternalLink,
+  Download
 } from 'lucide-react';
 import {
   PAYMENT_CONFIG,
@@ -50,7 +51,9 @@ export const KhatPaymentModal = ({
   onSuccess
 }) => {
   const [copiedUpi, setCopiedUpi] = useState(false);
-  const [utrNumber, setUtrNumber] = useState('');
+  const [payerUpiName, setPayerUpiName] = useState('');
+  const [isDownloadingQr, setIsDownloadingQr] = useState(false);
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGatewayLoading, setIsGatewayLoading] = useState(false);
   const [gatewayError, setGatewayError] = useState('');
@@ -119,38 +122,38 @@ export const KhatPaymentModal = ({
     note: `Unlock Khat ${isLetter ? 'Letter' : isAnimated ? 'Story' : 'Card'}`
   });
 
-  const [upiToast, setUpiToast] = useState('');
-
-  const handleLaunchUpi = (app = 'universal') => {
+  // Download QR Code directly to gallery / downloads
+  const handleDownloadQr = async () => {
     soundEngine.playPop();
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (typeof window !== 'undefined' && window.innerWidth < 768);
-
-    if (!isMobile) {
-      navigator.clipboard.writeText(upiId);
-      setCopiedUpi(true);
-      setUpiToast('UPI ID copied! On Laptop/Desktop, please scan the QR code above with your mobile UPI app.');
-      setTimeout(() => {
-        setCopiedUpi(false);
-        setUpiToast('');
-      }, 4000);
-      return;
+    setIsDownloadingQr(true);
+    try {
+      const response = await fetch(qrImage);
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `khat-payment-qr-rs${amount}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 2000);
+      soundEngine.playSuccess();
+      setDownloadSuccess(true);
+      setTimeout(() => setDownloadSuccess(false), 3000);
+    } catch {
+      // Direct link fallback
+      const link = document.createElement('a');
+      link.href = qrImage;
+      link.download = `khat-payment-qr-rs${amount}.png`;
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setDownloadSuccess(true);
+      setTimeout(() => setDownloadSuccess(false), 3000);
+    } finally {
+      setIsDownloadingQr(false);
     }
-
-    let targetUrl = universalUpiUrl;
-    if (app === 'gpay') {
-      targetUrl = `tez://upi/pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Unlock Khat ${isLetter ? 'Letter' : isAnimated ? 'Story' : 'Card'}`)}`;
-    } else if (app === 'phonepe') {
-      targetUrl = `phonepe://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Unlock Khat ${isLetter ? 'Letter' : isAnimated ? 'Story' : 'Card'}`)}`;
-    } else if (app === 'paytm') {
-      targetUrl = `paytmmp://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Unlock Khat ${isLetter ? 'Letter' : isAnimated ? 'Story' : 'Card'}`)}`;
-    }
-
-    window.location.href = targetUrl;
-    setTimeout(() => {
-      if (document.hasFocus()) {
-        window.location.href = universalUpiUrl;
-      }
-    }, 1500);
   };
 
   const handleCopyUpiId = () => {
@@ -160,9 +163,13 @@ export const KhatPaymentModal = ({
     setTimeout(() => setCopiedUpi(false), 2200);
   };
 
-  // Submit UTR reference to server (Strictly PENDING verification)
-  const handleSubmitUtr = async () => {
-    if (!utrNumber.trim() || utrNumber.trim().length < 6) return;
+  // Submit UPI Account Name to server for verification
+  const handleSubmitVerification = async () => {
+    const cleanName = payerUpiName.trim();
+    if (!cleanName || cleanName.length < 3) {
+      setSubmitError('Please enter your full UPI account name (at least 3 characters)');
+      return;
+    }
     soundEngine.playPop();
     setIsSubmitting(true);
     setSubmitError('');
@@ -172,7 +179,8 @@ export const KhatPaymentModal = ({
         amount,
         type: itemType,
         title: modalTitle,
-        utr: utrNumber.trim()
+        utr: cleanName,
+        payerName: cleanName
       });
 
       setIsSubmitting(false);
@@ -181,7 +189,7 @@ export const KhatPaymentModal = ({
       soundEngine.playPop();
     } catch (err) {
       setIsSubmitting(false);
-      setSubmitError(err.message || 'Failed to submit payment reference');
+      setSubmitError(err.message || 'Failed to submit UPI name for verification');
     }
   };
 
@@ -189,7 +197,7 @@ export const KhatPaymentModal = ({
   const handleRetryPending = () => {
     soundEngine.playPop();
     cancelOrRetryPendingPayment(itemId);
-    setUtrNumber('');
+    setPayerUpiName('');
     setCurrentStatus(PAYMENT_STATUS.UNPAID);
     setActiveRecord(null);
   };
@@ -325,9 +333,9 @@ export const KhatPaymentModal = ({
             {/* Receipt Summary Card */}
             <div className="p-2.5 rounded-2xl bg-[#faf4ec] border border-[#ebdcd0] text-left text-xs space-y-1.5">
               <div className="flex justify-between items-center border-b border-[#ebdcd0] pb-1">
-                <span className="text-[#883144] text-[11px]">Submitted UTR:</span>
-                <span className="font-mono font-bold text-[#4a0717] text-[11px]">
-                  {activeRecord?.utr || utrNumber || 'Under Review'}
+                <span className="text-[#883144] text-[11px]">Your UPI Name:</span>
+                <span className="font-bold text-[#4a0717] text-[11px]">
+                  {activeRecord?.payerName || activeRecord?.utr || payerUpiName || 'Under Review'}
                 </span>
               </div>
               <div className="flex justify-between items-center border-b border-[#ebdcd0] pb-1">
@@ -409,14 +417,14 @@ export const KhatPaymentModal = ({
             )}
 
             {/* Fixed-Amount Google Pay QR Code Display (Clean 1:1 Aspect Ratio) */}
-            <div className="bg-[#fffdf9] p-2.5 rounded-2xl border border-[#f8c8ce] flex flex-col items-center justify-center space-y-1.5 shadow-2xs">
+            <div className="bg-[#fffdf9] p-3 rounded-2xl border border-[#f8c8ce] flex flex-col items-center justify-center space-y-2 shadow-2xs">
               <div className="flex items-center space-x-1.5 text-[10px] font-bold text-[#9a0002] bg-[#fdeaea] px-2.5 py-0.5 rounded-full border border-[#f8c8ce]">
                 <Sparkles className="w-3 h-3 text-[#9a0002]" />
-                <span>Fixed Amount: ₹{amount} Pre-filled on Phone</span>
+                <span>Fixed Amount: ₹{amount} Pre-filled on QR</span>
               </div>
               <div
                 onClick={() => setShowFullQrPreview(true)}
-                className="w-[180px] h-[180px] sm:w-[190px] sm:h-[190px] bg-white rounded-2xl border-2 border-[#f8c8ce] p-1.5 flex items-center justify-center relative cursor-pointer group overflow-hidden shadow-sm"
+                className="w-[185px] h-[185px] sm:w-[195px] sm:h-[195px] bg-white rounded-2xl border-2 border-[#f8c8ce] p-1.5 flex items-center justify-center relative cursor-pointer group overflow-hidden shadow-sm"
                 title="Click to enlarge QR"
               >
                 <img
@@ -432,54 +440,27 @@ export const KhatPaymentModal = ({
               <span className="text-[10px] font-bold text-[#6e0d25]">
                 Scan with Google Pay, PhonePe, Paytm, BHIM
               </span>
-            </div>
 
-            {/* Pay with UPI Action Buttons (Reliable Mobile 1-Tap App Launchers & Universal UPI) */}
-            <div className="space-y-1.5 w-full">
+              {/* Download QR Code Button (Direct download to user's gallery / downloads) */}
               <button
                 type="button"
-                onClick={() => handleLaunchUpi('universal')}
-                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#9a0002] to-[#c81e3b] hover:from-[#b30d1a] hover:to-[#e11d48] text-white text-xs font-bold flex items-center justify-center space-x-2 shadow-md shadow-[#9a0002]/25 transition-all active:scale-95 cursor-pointer text-center"
-                title={`Pay with UPI to ${payeeName}`}
+                onClick={handleDownloadQr}
+                disabled={isDownloadingQr}
+                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#9a0002] to-[#c81e3b] hover:from-[#b30d1a] hover:to-[#e11d48] text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+                title="Save QR Code to gallery/photos on device"
               >
-                <Sparkles className="w-3.5 h-3.5 text-pink-200" />
-                <span>⚡ Pay with Any UPI App (₹{amount})</span>
+                <Download className="w-4 h-4 text-pink-200" />
+                <span>
+                  {isDownloadingQr
+                    ? 'Saving to Gallery...'
+                    : downloadSuccess
+                    ? '✓ QR Saved to Gallery!'
+                    : `📥 Download QR Code (₹${amount})`}
+                </span>
               </button>
-
-              {/* 1-Tap Quick Launchers for GPay, PhonePe, Paytm */}
-              <div className="grid grid-cols-3 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleLaunchUpi('gpay')}
-                  className="py-1.5 px-1 rounded-xl bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] text-[10px] font-bold text-[#4a0717] flex items-center justify-center space-x-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
-                  title="Pay directly via Google Pay"
-                >
-                  <span>🔵 GPay</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleLaunchUpi('phonepe')}
-                  className="py-1.5 px-1 rounded-xl bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] text-[10px] font-bold text-[#4a0717] flex items-center justify-center space-x-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
-                  title="Pay directly via PhonePe"
-                >
-                  <span>🟣 PhonePe</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleLaunchUpi('paytm')}
-                  className="py-1.5 px-1 rounded-xl bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] text-[10px] font-bold text-[#4a0717] flex items-center justify-center space-x-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
-                  title="Pay directly via Paytm"
-                >
-                  <span>🔷 Paytm</span>
-                </button>
-              </div>
-
-              {/* Helpful Desktop notification toast if triggered on PC */}
-              {upiToast && (
-                <div className="p-2 rounded-xl bg-[#fdeaea] border border-[#f8c8ce] text-[10px] text-[#9a0002] font-bold text-center animate-fadeIn">
-                  {upiToast}
-                </div>
-              )}
+              <p className="text-[9.5px] text-center text-[#883144] leading-tight">
+                💡 Download QR ➔ Open any UPI app ➔ <strong>"Scan from Gallery"</strong> ➔ Pay ₹{amount}
+              </p>
             </div>
 
             {/* Verified Receiver Details Card (Extracted directly from QR) */}
@@ -504,20 +485,24 @@ export const KhatPaymentModal = ({
               </div>
             </div>
 
-            {/* Step 2: UPI Reference / UTR Number & Submit Verification Button */}
+            {/* Step 2: UPI Account Name & Submit Verification */}
             <div className="space-y-1.5 pt-1 border-t border-[#ebdcd0]">
               <div className="space-y-1 text-left">
-                <label className="text-[10.5px] font-bold text-[#4a0717] block">
-                  Enter 12-Digit UPI Ref / UTR No. (from receipt):
+                <label className="text-[10.5px] font-bold text-[#4a0717] block flex items-center justify-between">
+                  <span>Enter Your UPI Name:</span>
+                  <span className="text-[9px] text-[#883144] font-normal">Account Holder Name</span>
                 </label>
                 <input
                   type="text"
-                  maxLength={16}
-                  value={utrNumber}
-                  onChange={(e) => setUtrNumber(e.target.value.replace(/[^0-9a-zA-Z]/g, ''))}
-                  placeholder="e.g. 428190345678"
-                  className="w-full text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-[#faf4ec] border border-[#ebdcd0] focus:border-[#9a0002] focus:bg-white focus:outline-none text-[#4a0717]"
+                  maxLength={40}
+                  value={payerUpiName}
+                  onChange={(e) => setPayerUpiName(e.target.value)}
+                  placeholder="e.g. Rahul Sharma or Priya Patel"
+                  className="w-full text-xs font-semibold px-3 py-2 rounded-xl bg-[#faf4ec] border border-[#ebdcd0] focus:border-[#9a0002] focus:bg-white focus:outline-none text-[#4a0717]"
                 />
+                <p className="text-[9px] text-[#883144]">
+                  Enter the name on the UPI account used for payment so we can match it against verification.
+                </p>
               </div>
 
               {submitError && (
@@ -526,27 +511,27 @@ export const KhatPaymentModal = ({
                 </div>
               )}
 
-              {/* Submit Reference Button */}
+              {/* Submit Verification Button */}
               <button
                 type="button"
-                onClick={handleSubmitUtr}
-                disabled={isSubmitting || utrNumber.trim().length < 6}
+                onClick={handleSubmitVerification}
+                disabled={isSubmitting || payerUpiName.trim().length < 3}
                 className="w-full py-2.5 px-3 rounded-full bg-gradient-to-r from-[#9a0002] to-[#c81e3b] hover:from-[#b30d1a] hover:to-[#e11d48] text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>
                     <span className="animate-spin text-sm">⏳</span>
-                    <span>Submitting Reference...</span>
+                    <span>Submitting Name for Verification...</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-3.5 h-3.5 text-pink-200" />
-                    <span>Submit Reference for Verification</span>
+                    <span>Submit UPI Name for Verification</span>
                   </>
                 )}
               </button>
               <p className="text-[9px] text-center text-[#883144]">
-                Creation remains watermarked and locked until verified.
+                Creation unlocks automatically once payment is verified.
               </p>
             </div>
 
@@ -597,6 +582,22 @@ export const KhatPaymentModal = ({
                 Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM)
               </p>
             </div>
+
+            <button
+              type="button"
+              onClick={handleDownloadQr}
+              disabled={isDownloadingQr}
+              className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#9a0002] to-[#c81e3b] hover:from-[#b30d1a] hover:to-[#e11d48] text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+            >
+              <Download className="w-4 h-4 text-pink-200" />
+              <span>
+                {isDownloadingQr
+                  ? 'Saving to Gallery...'
+                  : downloadSuccess
+                  ? '✓ Saved to Gallery!'
+                  : `📥 Download QR to Gallery (₹${amount})`}
+              </span>
+            </button>
           </div>
         </div>
       )}

@@ -289,16 +289,16 @@ export const AdminApprovalModal = ({ isOpen = false, onClose }) => {
                           </span>
                         </div>
 
-                        {/* UTR Reference */}
+                        {/* UPI Name / Reference */}
                         <div className="flex items-center space-x-2 text-xs font-mono text-[#4a0717]">
-                          <span className="text-[10.5px] font-sans text-[#883144]">Submitted UTR:</span>
+                          <span className="text-[10.5px] font-sans text-[#883144]">UPI Name / Ref:</span>
                           <span className="font-bold bg-white px-2 py-0.5 rounded border border-[#ebdcd0] select-all">
-                            {o.utr || 'NO_UTR'}
+                            {o.payerName || o.utr || 'NO_REF'}
                           </span>
                           <button
-                            onClick={() => handleCopyUtr(o.utr, o.orderId)}
+                            onClick={() => handleCopyUtr(o.payerName || o.utr, o.orderId)}
                             className="p-1 hover:bg-neutral-200/60 rounded text-[#883144] cursor-pointer"
-                            title="Copy UTR to check bank statement"
+                            title="Copy UPI name/reference to check bank statement"
                           >
                             {copiedId === o.orderId ? (
                               <Check className="w-3.5 h-3.5 text-green-600" />
