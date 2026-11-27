@@ -200,10 +200,6 @@ export const MyLettersView = ({ onLoadCard, onStartNew, onGoBack }) => {
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
               </div>
             );
           })}
