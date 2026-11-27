@@ -88,10 +88,11 @@ export const HeaderBar = ({
         {!isHomePage && (
           <button
             onClick={onOpenExport}
-            className="flex items-center space-x-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-[#9a0002] text-white hover:bg-[#b30d1a] shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-[#9a0002] text-white hover:bg-[#b30d1a] shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer shrink-0"
           >
             <Share2 className="w-3.5 h-3.5" />
-            <span>Share & Send</span>
+            <span className="hidden sm:inline">Share & Send</span>
+            <span className="sm:hidden">Share</span>
           </button>
         )}
 

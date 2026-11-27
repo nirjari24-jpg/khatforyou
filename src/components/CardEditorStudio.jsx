@@ -301,22 +301,23 @@ export const CardEditorStudio = ({
   return (
     <div className="h-full w-full flex flex-col bg-[#faf4ec] text-[#3b0914] overflow-hidden select-none">
       {/* ================= TOP COMPACT TOOLBAR (h-14) ================= */}
-      <header className="h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-2 sm:px-5 flex items-center justify-between z-30 shrink-0 shadow-xs gap-1 sm:gap-2">
+      {/* 2. Top Navigation & Action Header */}
+      <header className="h-12 sm:h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-1.5 sm:px-4 flex items-center justify-between z-30 shrink-0 shadow-xs gap-1 sm:gap-2">
         {/* Left: Back & Document Title */}
-        <div className="flex items-center space-x-1 sm:space-x-3 shrink-0">
+        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0 min-w-0">
           <button
             onClick={onGoBack}
-            className="flex items-center space-x-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] hover:border-[#f8c8ce] text-[#6e0d25] font-bold text-xs transition-all active:scale-95 shrink-0"
+            className="flex items-center space-x-1 p-1.5 sm:px-3 sm:py-1.5 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] hover:border-[#f8c8ce] text-[#6e0d25] font-bold text-xs transition-all active:scale-95 shrink-0 cursor-pointer"
             title="Go back to Home"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Back</span>
           </button>
 
-          <div className="h-4 w-px bg-[#ebdcd0] hidden sm:block" />
+          <div className="h-4 w-px bg-[#ebdcd0] hidden md:block" />
 
           {/* Editable Document Title */}
-          <div className="flex items-center space-x-1 sm:space-x-2">
+          <div className="flex items-center space-x-1 min-w-0">
             <span className="text-xs font-bold uppercase tracking-wider text-[#9a0002] hidden md:inline">
               STUDIO:
             </span>
@@ -325,7 +326,7 @@ export const CardEditorStudio = ({
               value={card.coverTitle || ''}
               onChange={(e) => onChangeCard({ coverTitle: e.target.value })}
               placeholder="Card Title..."
-              className="bg-transparent hover:bg-[#faf4ec] focus:bg-white border border-transparent hover:border-[#ebdcd0] focus:border-[#9a0002] rounded-lg px-1 sm:px-2 py-1 text-xs font-bold text-[#3b0914] focus:outline-none max-w-[70px] xs:max-w-[110px] sm:max-w-[180px] md:max-w-[220px] truncate transition-all"
+              className="bg-transparent hover:bg-[#faf4ec] focus:bg-white border border-transparent hover:border-[#ebdcd0] focus:border-[#9a0002] rounded-lg px-1 sm:px-2 py-0.5 sm:py-1 text-xs font-bold text-[#3b0914] focus:outline-none w-[58px] xs:w-[85px] sm:w-[150px] md:w-[200px] truncate transition-all"
               title="Click to rename card"
             />
 
@@ -366,9 +367,9 @@ export const CardEditorStudio = ({
         </div>
 
         {/* Center: Undo/Redo & Page Switcher (ALWAYS VISIBLE ON BOTH MOBILE & DESKTOP) */}
-        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+        <div className="flex items-center space-x-0.5 sm:space-x-1.5 shrink-0">
           {/* Undo / Redo */}
-          <div className="flex items-center space-x-0.5 sm:space-x-1 bg-[#faf4ec] p-0.5 sm:p-1 rounded-xl border border-[#ebdcd0] shrink-0">
+          <div className="flex items-center space-x-0.5 bg-[#faf4ec] p-0.5 sm:p-1 rounded-xl border border-[#ebdcd0] shrink-0">
             <button
               onClick={onUndo}
               disabled={!canUndo}
@@ -388,7 +389,7 @@ export const CardEditorStudio = ({
           </div>
 
           {/* Page Switcher Pills (Front / Inside or P1 / P2) */}
-          <div className="flex items-center space-x-0.5 sm:space-x-1 bg-[#faf4ec] p-0.5 sm:p-1 rounded-xl border border-[#ebdcd0] shrink-0">
+          <div className="flex items-center space-x-0.5 bg-[#faf4ec] p-0.5 sm:p-1 rounded-xl border border-[#ebdcd0] shrink-0">
             {isGreetingCard ? (
               <>
                 <button
@@ -397,7 +398,7 @@ export const CardEditorStudio = ({
                     soundEngine.playPageTurn();
                     onChangePage('front');
                   }}
-                  className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-1.5 xs:px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activePage === 'front'
                       ? 'bg-[#9a0002] text-white shadow-xs'
                       : 'text-[#6e0d25] hover:bg-[#fffdf9]'
@@ -412,7 +413,7 @@ export const CardEditorStudio = ({
                     soundEngine.playPageTurn();
                     onChangePage('inside');
                   }}
-                  className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-1.5 xs:px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activePage === 'inside'
                       ? 'bg-[#9a0002] text-white shadow-xs'
                       : 'text-[#6e0d25] hover:bg-[#fffdf9]'
@@ -466,7 +467,7 @@ export const CardEditorStudio = ({
           {/* Receiver Preview */}
           <button
             onClick={onOpenReceiverMode}
-            className="flex items-center space-x-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#fdeaea] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] hover:bg-[#fad4dc] transition-all shadow-xs active:scale-95 cursor-pointer"
+            className="p-1.5 sm:px-3 sm:py-1.5 rounded-full bg-[#fdeaea] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] hover:bg-[#fad4dc] transition-all shadow-xs active:scale-95 cursor-pointer shrink-0 flex items-center space-x-1"
             title="Unboxing Preview Experience"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -480,7 +481,7 @@ export const CardEditorStudio = ({
             title="Save and share your creation"
           >
             <Share2 className="w-3.5 h-3.5" />
-            <span className="hidden xs:inline">Save & </span><span>Share</span>
+            <span className="hidden sm:inline">Save & </span><span>Share</span>
           </button>
         </div>
       </header>

@@ -59,12 +59,49 @@ export const fetchSharedCreation = async (shareId) => {
       const normalized = data.cardData.cardType === 'animated' || data.cardData.scenes
         ? normalizeAnimatedLetter(data.cardData)
         : normalizeCardData(data.cardData);
-      return { success: true, cardData: normalized, isPaid: true };
+      if (data.itemId && typeof data.views === 'number') {
+        setStoredViewCount(data.itemId, data.views);
+      }
+      return { success: true, cardData: normalized, isPaid: true, views: data.views || 1 };
     }
     return { success: false, error: 'Invalid response' };
   } catch (err) {
     console.error('Failed to fetch shared creation:', err);
     return { success: false, error: err.message };
+  }
+};
+
+// Store and retrieve view metrics locally and from server
+export const getStoredViewCount = (itemId) => {
+  if (!itemId) return 0;
+  try {
+    const raw = localStorage.getItem(`khat_views_${itemId}`);
+    return raw ? parseInt(raw, 10) || 0 : 0;
+  } catch {
+    return 0;
+  }
+};
+
+export const setStoredViewCount = (itemId, count) => {
+  if (!itemId) return;
+  try {
+    localStorage.setItem(`khat_views_${itemId}`, String(count));
+  } catch { }
+};
+
+export const fetchServerViewStats = async (itemId) => {
+  if (!itemId) return { views: 0 };
+  try {
+    const res = await fetch(`/api/share/stats/${encodeURIComponent(itemId)}`);
+    if (!res.ok) return { views: getStoredViewCount(itemId) };
+    const data = await res.json();
+    if (data.success && typeof data.views === 'number') {
+      setStoredViewCount(itemId, data.views);
+      return data;
+    }
+    return { views: getStoredViewCount(itemId) };
+  } catch {
+    return { views: getStoredViewCount(itemId) };
   }
 };
 

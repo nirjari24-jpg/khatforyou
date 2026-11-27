@@ -13,6 +13,7 @@ const inMemoryStore = {
   orders: new Map(),      // orderId -> order
   paidItems: new Map(),   // itemId -> paidItem
   shares: new Map(),      // shareId -> share
+  users: new Map(),       // email/username/id -> user
   auditLogs: []
 };
 
@@ -283,6 +284,116 @@ export async function mongoRevokeShare(shareId) {
     return true;
   }
   return false;
+}
+
+/**
+ * Increment view count when recipient opens the shared letter/card
+ */
+export async function mongoIncrementShareView(shareId, viewerMeta = {}) {
+  checkSimulatedError();
+  if (!shareId) return null;
+  const now = new Date().toISOString();
+
+  if (db && isConnected) {
+    await db.collection('khat_shares').updateOne(
+      { shareId },
+      {
+        $inc: { views: 1 },
+        $set: { lastViewedAt: now },
+        $push: { viewLogs: { timestamp: now, ...viewerMeta } }
+      }
+    );
+    return await db.collection('khat_shares').findOne({ shareId });
+  }
+
+  const share = inMemoryStore.shares.get(shareId);
+  if (share) {
+    share.views = (share.views || 0) + 1;
+    share.lastViewedAt = now;
+    if (!share.viewLogs) share.viewLogs = [];
+    share.viewLogs.push({ timestamp: now, ...viewerMeta });
+    return share;
+  }
+  return null;
+}
+
+/**
+ * Get share statistics & view count by itemId
+ */
+export async function mongoGetShareStatsByItem(itemId) {
+  checkSimulatedError();
+  if (!itemId) return null;
+  if (db && isConnected) {
+    return await db.collection('khat_shares').findOne({ itemId });
+  }
+  for (const share of inMemoryStore.shares.values()) {
+    if (share.itemId === itemId) return share;
+  }
+  return null;
+}
+
+// ============================================================================
+// 4. USERS & CREATOR AUTH OPERATIONS
+// ============================================================================
+
+export async function mongoGetUserByEmailOrUsername(identifier) {
+  checkSimulatedError();
+  if (!identifier) return null;
+  const clean = identifier.trim().toLowerCase();
+
+  if (db && isConnected) {
+    return await db.collection('khat_users').findOne({
+      $or: [
+        { email: clean },
+        { username: clean }
+      ]
+    });
+  }
+
+  for (const user of inMemoryStore.users.values()) {
+    if (
+      (user.email && user.email.toLowerCase() === clean) ||
+      (user.username && user.username.toLowerCase() === clean)
+    ) {
+      return user;
+    }
+  }
+  return null;
+}
+
+export async function mongoGetUserById(id) {
+  checkSimulatedError();
+  if (!id) return null;
+  if (db && isConnected) {
+    return await db.collection('khat_users').findOne({ id });
+  }
+  return inMemoryStore.users.get(id) || null;
+}
+
+export async function mongoSaveUser(user) {
+  checkSimulatedError();
+  if (!user || !user.id) {
+    throw new Error('Cannot save user: missing id');
+  }
+
+  const record = {
+    ...user,
+    updatedAt: new Date().toISOString()
+  };
+
+  if (db && isConnected) {
+    await db.collection('khat_users').updateOne(
+      { id: user.id },
+      { $set: record },
+      { upsert: true }
+    );
+    return record;
+  }
+
+  inMemoryStore.users.set(user.id, record);
+  if (user.email) inMemoryStore.users.set(user.email.toLowerCase(), record);
+  if (user.username) inMemoryStore.users.set(user.username.toLowerCase(), record);
+  return record;
 }
 
 // ============================================================================

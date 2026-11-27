@@ -1,10 +1,33 @@
-import React, { useState } from 'react';
-import { getLocalCollection, deleteCardFromCollection } from '../services/shareService';
-import { Mail, Trash2, Edit3, Share2, Sparkles, Plus, Clock, Heart, ArrowLeft, Film } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { getLocalCollection, deleteCardFromCollection, getStoredViewCount, fetchServerViewStats } from '../services/shareService';
+import { Mail, Trash2, Edit3, Share2, Sparkles, Plus, Clock, Heart, ArrowLeft, Film, Eye } from 'lucide-react';
 
 export const MyLettersView = ({ onLoadCard, onStartNew, onGoBack }) => {
   const [collection, setCollection] = useState(getLocalCollection());
   const [activeFilter, setActiveFilter] = useState('All');
+  const [viewStats, setViewStats] = useState(() => {
+    const initial = {};
+    const items = getLocalCollection();
+    items.forEach((item) => {
+      initial[item.id] = getStoredViewCount(item.id);
+    });
+    return initial;
+  });
+
+  // Fetch real-time view counts from server for all creator items
+  useEffect(() => {
+    collection.forEach(async (item) => {
+      if (item.id) {
+        const stats = await fetchServerViewStats(item.id);
+        if (stats && typeof stats.views === 'number') {
+          setViewStats((prev) => ({
+            ...prev,
+            [item.id]: stats.views
+          }));
+        }
+      }
+    });
+  }, [collection]);
 
   const handleDelete = (id, e) => {
     e.stopPropagation();
@@ -96,6 +119,7 @@ export const MyLettersView = ({ onLoadCard, onStartNew, onGoBack }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCollection.map((item) => {
             const isAnimated = item.cardType === 'animated' || !!item.scenes;
+            const viewsCount = item.views ?? viewStats[item.id] ?? 0;
             return (
               <div
                 key={item.id}
@@ -109,9 +133,19 @@ export const MyLettersView = ({ onLoadCard, onStartNew, onGoBack }) => {
                     <span className="px-2.5 py-0.5 rounded-full bg-[#fffdf9] font-bold text-[#9a0002] border border-[#f8c8ce]">
                       {isAnimated ? 'Animated Letter' : item.occasion || 'Greeting'}
                     </span>
-                    <span className="p-1 rounded-full bg-white/70">
-                      {isAnimated ? <Film className="w-3.5 h-3.5 text-[#9a0002]" /> : <Mail className="w-3.5 h-3.5 text-[#9a0002]" />}
-                    </span>
+                    <div className="flex items-center space-x-1.5">
+                      {/* Live View Count Badge */}
+                      <span
+                        className="flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#fffdf9] border border-[#f8c8ce] text-[10px] font-bold text-[#9a0002] shadow-2xs"
+                        title={`${viewsCount} recipient views`}
+                      >
+                        <Eye className="w-3 h-3 text-[#9a0002]" />
+                        <span>{viewsCount} {viewsCount === 1 ? 'view' : 'views'}</span>
+                      </span>
+                      <span className="p-1 rounded-full bg-white/70">
+                        {isAnimated ? <Film className="w-3.5 h-3.5 text-[#9a0002]" /> : <Mail className="w-3.5 h-3.5 text-[#9a0002]" />}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="relative z-10 text-center my-auto px-2">
@@ -135,9 +169,16 @@ export const MyLettersView = ({ onLoadCard, onStartNew, onGoBack }) => {
                       <Clock className="w-3 h-3" />
                       <span>{new Date(item.savedAt || Date.now()).toLocaleDateString()}</span>
                     </span>
-                    <span className="font-handwritten text-xs font-bold text-[#9a0002]">
-                      {isAnimated ? 'Storybook' : 'Saved'}
-                    </span>
+                    {viewsCount > 0 ? (
+                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center space-x-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span>Opened ♥</span>
+                      </span>
+                    ) : (
+                      <span className="font-handwritten text-xs font-bold text-[#9a0002]">
+                        {isAnimated ? 'Storybook' : 'Saved'}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -153,8 +194,12 @@ export const MyLettersView = ({ onLoadCard, onStartNew, onGoBack }) => {
 
                   <button
                     onClick={(e) => handleDelete(item.id, e)}
-                    className="p-1.5 rounded-lg hover:bg-[#fdeaea] text-[#883144] hover:text-[#9a0002] transition-colors"
+                    className="p-1.5 rounded-lg hover:bg-[#fdeaea] text-[#883144] hover:text-[#9a0002] transition-colors cursor-pointer"
                     title="Delete Letter"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

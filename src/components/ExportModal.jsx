@@ -10,10 +10,11 @@ import {
   Sparkles,
   Lock,
   Clock,
-  ShieldCheck
+  ShieldCheck,
+  Eye
 } from 'lucide-react';
 import { toPng } from 'html-to-image';
-import { createSecureShareLink, saveToLocalCollection } from '../services/shareService';
+import { createSecureShareLink, saveToLocalCollection, fetchServerViewStats } from '../services/shareService';
 import {
   getItemPaymentStatus,
   PAYMENT_STATUS,
@@ -74,6 +75,18 @@ export const ExportModal = ({
   const itemType = card?.cardType === 'letter' ? 'letter' : 'card';
 
   // Generate server-backed shareable link ONLY after payment approval
+  const [viewCount, setViewCount] = useState(0);
+
+  useEffect(() => {
+    if (card?.id) {
+      fetchServerViewStats(card.id).then((res) => {
+        if (res && typeof res.views === 'number') {
+          setViewCount(res.views);
+        }
+      });
+    }
+  }, [card?.id, isApproved]);
+
   useEffect(() => {
     if (isApproved && card?.id) {
       setIsGeneratingLink(true);
@@ -301,6 +314,18 @@ export const ExportModal = ({
                   <span>{copied ? 'Copied!' : 'Copy Link'}</span>
                 </button>
               </div>
+
+              {/* View Count Badge */}
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#fff0f2] border border-[#f8c8ce] text-xs">
+                <span className="flex items-center space-x-1.5 font-bold text-[#9a0002]">
+                  <Eye className="w-4 h-4 text-[#9a0002]" />
+                  <span>Recipient Views: {viewCount} {viewCount === 1 ? 'view' : 'views'}</span>
+                </span>
+                <span className="text-[11px] font-semibold text-[#883144]">
+                  {viewCount > 0 ? 'Opened by recipient ♥' : 'Not yet opened'}
+                </span>
+              </div>
+
               <p className="text-[11px] text-[#883144]">
                 Anyone with this link will experience the animated envelope opening, wax seal breaking, sweet music, and your personalized 3D card without watermarks.
               </p>

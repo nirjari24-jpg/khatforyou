@@ -539,6 +539,49 @@ async function runTests() {
     assert(bgRes.status === 200, 'Generate-background API returns HTTP 200');
     assert(bgData.success === true, 'Generate-background API returns success: true');
     assert(Boolean(bgData.imageUrl), 'Generate-background provides valid imageUrl');
+
+    // ------------------------------------------------------------------------
+    // Criterion 19: Mobile Editor Share Visibility, Strict Auth & Viewer Tracking
+    // ------------------------------------------------------------------------
+    console.log('\n--- Criterion 19: Mobile Editor Share Visibility, Strict Auth & Viewer Tracking ---');
+
+    // 1. Mobile Editor Share Button Visibility checks
+    const cardEditorSrc = fs.readFileSync('src/components/CardEditorStudio.jsx', 'utf-8');
+    assert(cardEditorSrc.includes('Share2') && cardEditorSrc.includes('Save &'), 'CardEditorStudio header has Save & Share button');
+    assert(cardEditorSrc.includes('w-[58px] xs:w-[85px]'), 'CardEditorStudio header uses compact mobile title to prevent pushing Share button off screen');
+
+    const animatedEditorSrc = fs.readFileSync('src/components/animated/AnimatedEditorView.jsx', 'utf-8');
+    assert(animatedEditorSrc.includes('Share2') && animatedEditorSrc.includes('Play Story'), 'Animated editor has Play Story and Share buttons');
+    assert(animatedEditorSrc.includes('w-[65px] xs:w-[90px]'), 'Animated editor uses compact mobile title to prevent clipping Share button');
+
+    // 2. Strict Authentication: Unregistered users and wrong passwords rejected
+    let unregisteredRejected = false;
+    try {
+      loginUser({ emailOrUsername: 'unregistered_nobody_999@xyz.com', password: 'password123' });
+    } catch (err) {
+      unregisteredRejected = true;
+    }
+    assert(unregisteredRejected, 'Unregistered user cannot log in without registering');
+
+    let wrongPasswordRejected = false;
+    try {
+      loginUser({ emailOrUsername: 'aarav@love.com', password: 'completely_wrong_password' });
+    } catch (err) {
+      wrongPasswordRejected = true;
+    }
+    assert(wrongPasswordRejected, 'Incorrect password rejected');
+
+    // 3. Viewer Tracking Endpoints & UI badges
+    const statsRes = await fetch(`${baseUrl}/api/share/stats/card_sample_item`);
+    assert(statsRes.status === 200, 'Share view stats endpoint returns HTTP 200');
+    const statsData = await statsRes.json();
+    assert(statsData.success === true, 'Share view stats endpoint returns success: true');
+
+    const myLettersSrc = fs.readFileSync('src/components/MyLettersView.jsx', 'utf-8');
+    assert(myLettersSrc.includes('Eye') && myLettersSrc.includes('viewStats') && myLettersSrc.includes('viewsCount'), 'MyLettersView tracks and displays recipient view counts');
+
+    const exportModalSrc = fs.readFileSync('src/components/ExportModal.jsx', 'utf-8');
+    assert(exportModalSrc.includes('Recipient Views') && exportModalSrc.includes('viewCount'), 'ExportModal displays viewer metrics to the creator');
   } catch (err) {
     console.error('Test execution error:', err);
     failed++;

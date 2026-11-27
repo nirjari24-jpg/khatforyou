@@ -35,6 +35,11 @@ import {
   mongoGetShare,
   mongoSaveShare,
   mongoRevokeShare,
+  mongoIncrementShareView,
+  mongoGetShareStatsByItem,
+  mongoGetUserByEmailOrUsername,
+  mongoGetUserById,
+  mongoSaveUser,
   mongoAddAuditLog,
   mongoGetAuditLogs
 } from './mongoDb.js';
@@ -685,7 +690,7 @@ export async function handleApiRequest(req, res) {
 
     // ------------------------------------------------------------------------
     // 10. GET /api/share/get/:shareId
-    // Serve verified shared creation to recipient
+    // Serve verified shared creation to recipient & track viewer count
     // ------------------------------------------------------------------------
     if (pathname.startsWith('/api/share/get/') && method === 'GET') {
       const shareId = pathname.replace('/api/share/get/', '').trim();
@@ -698,12 +703,81 @@ export async function handleApiRequest(req, res) {
         });
       }
 
+      // Track viewer interaction
+      const updatedShare = await mongoIncrementShareView(shareId, {
+        userAgent: req.headers['user-agent'] || 'unknown'
+      });
+      const views = updatedShare ? updatedShare.views : ((share.views || 0) + 1);
+
       return jsonResponse(200, {
         success: true,
         cardData: share.cardData,
         shareId: share.shareId,
         itemId: share.itemId,
-        isPaid: true
+        isPaid: true,
+        views
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 10b. GET /api/share/stats/:itemId
+    // Retrieve viewer metrics for creator dashboard
+    // ------------------------------------------------------------------------
+    if (pathname.startsWith('/api/share/stats/') && method === 'GET') {
+      const itemId = pathname.replace('/api/share/stats/', '').trim();
+      const share = await mongoGetShareStatsByItem(itemId);
+      return jsonResponse(200, {
+        success: true,
+        itemId,
+        views: share?.views || 0,
+        lastViewedAt: share?.lastViewedAt || null,
+        shareId: share?.shareId || null,
+        isViewed: Boolean(share && (share.views || 0) > 0)
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 10c. User Authentication Endpoints (Register & Login)
+    // ------------------------------------------------------------------------
+    if (pathname === '/api/auth/register' && method === 'POST') {
+      const body = await readBody();
+      const { fullName, emailOrUsername, email, username, password, id } = body;
+      const cleanEmail = (email || emailOrUsername || '').trim().toLowerCase();
+      if (!cleanEmail) {
+        return jsonResponse(400, { success: false, error: 'Email or username is required' });
+      }
+      const existing = await mongoGetUserByEmailOrUsername(cleanEmail);
+      if (existing) {
+        return jsonResponse(409, { success: false, error: 'An account with this email or username already exists. Please log in.' });
+      }
+      const user = await mongoSaveUser({
+        id: id || `KHAT-${Math.floor(1000 + Math.random() * 9000)}`,
+        name: fullName || (cleanEmail.includes('@') ? cleanEmail.split('@')[0] : cleanEmail),
+        email: cleanEmail.includes('@') ? cleanEmail : `${cleanEmail}@khatforyou.com`,
+        username: username || cleanEmail.replace(/[^a-z0-9_]/g, '_'),
+        password: password || 'password123',
+        createdAt: new Date().toISOString()
+      });
+      return jsonResponse(200, {
+        success: true,
+        user: { id: user.id, name: user.name, email: user.email, username: user.username }
+      });
+    }
+
+    if (pathname === '/api/auth/login' && method === 'POST') {
+      const body = await readBody();
+      const { emailOrUsername, password } = body;
+      const clean = (emailOrUsername || '').trim().toLowerCase();
+      const user = await mongoGetUserByEmailOrUsername(clean);
+      if (!user) {
+        return jsonResponse(404, { success: false, error: 'No account found with this email or username. Please register first.' });
+      }
+      if (user.password && user.password !== password) {
+        return jsonResponse(401, { success: false, error: 'Incorrect password. Please try again.' });
+      }
+      return jsonResponse(200, {
+        success: true,
+        user: { id: user.id, name: user.name, email: user.email, username: user.username }
       });
     }
 

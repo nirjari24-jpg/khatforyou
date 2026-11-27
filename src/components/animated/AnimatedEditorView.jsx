@@ -819,21 +819,21 @@ export const AnimatedEditorView = ({
   return (
     <div className="flex flex-col h-full w-full bg-[#fffdf9] overflow-hidden select-none animate-fadeIn">
       {/* ================= TOP STUDIO HEADER ================= */}
-      <header className="h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-4 sm:px-6 flex items-center justify-between shrink-0 z-30">
-        <div className="flex items-center space-x-3">
+      <header className="h-12 sm:h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-1.5 sm:px-6 flex items-center justify-between shrink-0 z-30 gap-1 sm:gap-2">
+        <div className="flex items-center space-x-1 sm:space-x-3 shrink-0 min-w-0">
           {onNavigateHome && (
             <button
               onClick={onNavigateHome}
-              className="flex items-center space-x-1 px-3 py-1.5 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] hover:border-[#f8c8ce] text-[#6e0d25] hover:text-[#9a0002] font-bold text-xs shadow-xs transition-all active:scale-95 shrink-0 cursor-pointer"
+              className="flex items-center space-x-1 p-1.5 sm:px-3 sm:py-1.5 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] hover:border-[#f8c8ce] text-[#6e0d25] hover:text-[#9a0002] font-bold text-xs shadow-xs transition-all active:scale-95 shrink-0 cursor-pointer"
               title="Go back"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <span className="hidden sm:inline">Back</span>
             </button>
           )}
 
-          <div className="flex items-center space-x-2">
-            <Film className="w-5 h-5 text-[#9a0002]" />
+          <div className="flex items-center space-x-1 sm:space-x-2 min-w-0">
+            <Film className="w-3.5 h-3.5 text-[#9a0002] shrink-0 hidden xs:block" />
             <input
               type="text"
               value={letter.title || ''}
@@ -842,29 +842,29 @@ export const AnimatedEditorView = ({
                 setLetter(next);
                 commitHistory(next);
               }}
-              placeholder="Enter Animated Letter Title..."
-              className="text-base sm:text-lg font-bold font-display text-[#4a0717] bg-transparent border-b border-dashed border-transparent hover:border-[#ebdcd0] focus:border-[#9a0002] focus:outline-none max-w-[200px] sm:max-w-xs md:max-w-md truncate"
+              placeholder="Story Title..."
+              className="text-xs sm:text-base md:text-lg font-bold font-display text-[#4a0717] bg-transparent border-b border-dashed border-transparent hover:border-[#ebdcd0] focus:border-[#9a0002] focus:outline-none w-[65px] xs:w-[90px] sm:w-48 md:w-64 truncate"
             />
           </div>
         </div>
 
         {/* Right Action Buttons: Exactly 5 buttons (AI Suggestions, Play Story, New Letter, Save, Share) */}
-        <div className="flex items-center space-x-1 sm:space-x-2.5">
+        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
           {/* 1. AI Suggestion */}
           <button
             onClick={() => setShowStoryModal(true)}
-            className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-[#fdeaea] hover:bg-[#fad4dc] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="p-1.5 sm:px-3 sm:py-1.5 rounded-full bg-[#fdeaea] hover:bg-[#fad4dc] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 flex items-center space-x-1"
             title="AI Story & Scene Suggestions"
           >
             <Wand2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">AI Suggestions</span>
-            <span className="sm:hidden">AI</span>
+            <span className="hidden md:inline">AI Suggestions</span>
+            <span className="hidden sm:inline md:hidden">AI</span>
           </button>
 
           {/* 2. Play Story */}
           <button
             onClick={() => setShowPlayerModal(true)}
-            className="flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#6e0d25] hover:bg-[#881030] text-white text-xs font-bold shadow-md shadow-[#6e0d25]/20 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#6e0d25] hover:bg-[#881030] text-white text-xs font-bold shadow-md shadow-[#6e0d25]/20 transition-all active:scale-95 cursor-pointer shrink-0"
             title="Interactive Story Unboxing Preview"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
@@ -875,28 +875,28 @@ export const AnimatedEditorView = ({
           {/* 3. New Letter */}
           <button
             onClick={handleStartNewStory}
-            className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="hidden sm:flex items-center space-x-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
             title="Start a new blank animated letter"
           >
             <Plus className="w-3.5 h-3.5 text-[#9a0002]" />
-            <span className="hidden sm:inline">New Letter</span>
-            <span className="sm:hidden">New</span>
+            <span className="hidden md:inline">New Letter</span>
+            <span className="md:hidden">New</span>
           </button>
 
           {/* 4. Save */}
           <button
             onClick={handleSaveToCollection}
-            className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] transition-all cursor-pointer"
+            className="flex items-center space-x-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] transition-all cursor-pointer shrink-0"
             title="Save animated letter to collection"
           >
             {savedSuccess ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Save className="w-3.5 h-3.5 text-[#6e0d25]" />}
-            <span>{savedSuccess ? 'Saved!' : 'Save'}</span>
+            <span className="hidden xs:inline">{savedSuccess ? 'Saved!' : 'Save'}</span>
           </button>
 
           {/* 5. Share */}
           <button
             onClick={handleShareLink}
-            className="flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer shrink-0"
             title="Generate & copy paid share link"
           >
             {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
