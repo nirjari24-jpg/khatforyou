@@ -304,7 +304,7 @@ export const CardEditorStudio = ({
       {/* 2. Top Navigation & Action Header */}
       <header className="h-12 sm:h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-1.5 sm:px-4 flex items-center justify-between z-30 shrink-0 shadow-xs gap-1 sm:gap-2">
         {/* Left: Back & Document Title */}
-        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0 min-w-0">
+        <div className="flex items-center space-x-1 sm:space-x-2 flex-1 min-w-0 max-w-[120px] xs:max-w-[160px] sm:max-w-[240px] md:max-w-xs">
           <button
             onClick={onGoBack}
             className="flex items-center space-x-1 p-1.5 sm:px-3 sm:py-1.5 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] hover:border-[#f8c8ce] text-[#6e0d25] font-bold text-xs transition-all active:scale-95 shrink-0 cursor-pointer"
@@ -317,7 +317,7 @@ export const CardEditorStudio = ({
           <div className="h-4 w-px bg-[#ebdcd0] hidden md:block" />
 
           {/* Editable Document Title */}
-          <div className="flex items-center space-x-1 min-w-0">
+          <div className="flex items-center space-x-1 min-w-0 flex-1">
             <span className="text-xs font-bold uppercase tracking-wider text-[#9a0002] hidden md:inline">
               STUDIO:
             </span>
@@ -330,8 +330,8 @@ export const CardEditorStudio = ({
               title="Click to rename card"
             />
 
-            {/* Document Format Switcher Badge */}
-            <div className="hidden sm:flex items-center bg-[#faf4ec] p-0.5 rounded-full border border-[#ebdcd0]">
+            {/* Document Format Switcher Badge (Visible on large screens) */}
+            <div className="hidden lg:flex items-center bg-[#faf4ec] p-0.5 rounded-full border border-[#ebdcd0] shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -462,8 +462,8 @@ export const CardEditorStudio = ({
           </div>
         </div>
 
-        {/* Right: Actions */}
-        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+        {/* Right: Actions (PREVIEW & SHARE ALWAYS FULLY VISIBLE & NEVER PUSHED OFF SCREEN) */}
+        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0 z-10">
           {/* Receiver Preview */}
           <button
             onClick={onOpenReceiverMode}

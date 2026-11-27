@@ -119,6 +119,40 @@ export const KhatPaymentModal = ({
     note: `Unlock Khat ${isLetter ? 'Letter' : isAnimated ? 'Story' : 'Card'}`
   });
 
+  const [upiToast, setUpiToast] = useState('');
+
+  const handleLaunchUpi = (app = 'universal') => {
+    soundEngine.playPop();
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (typeof window !== 'undefined' && window.innerWidth < 768);
+
+    if (!isMobile) {
+      navigator.clipboard.writeText(upiId);
+      setCopiedUpi(true);
+      setUpiToast('UPI ID copied! On Laptop/Desktop, please scan the QR code above with your mobile UPI app.');
+      setTimeout(() => {
+        setCopiedUpi(false);
+        setUpiToast('');
+      }, 4000);
+      return;
+    }
+
+    let targetUrl = universalUpiUrl;
+    if (app === 'gpay') {
+      targetUrl = `tez://upi/pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Unlock Khat ${isLetter ? 'Letter' : isAnimated ? 'Story' : 'Card'}`)}`;
+    } else if (app === 'phonepe') {
+      targetUrl = `phonepe://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Unlock Khat ${isLetter ? 'Letter' : isAnimated ? 'Story' : 'Card'}`)}`;
+    } else if (app === 'paytm') {
+      targetUrl = `paytmmp://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Unlock Khat ${isLetter ? 'Letter' : isAnimated ? 'Story' : 'Card'}`)}`;
+    }
+
+    window.location.href = targetUrl;
+    setTimeout(() => {
+      if (document.hasFocus()) {
+        window.location.href = universalUpiUrl;
+      }
+    }, 1500);
+  };
+
   const handleCopyUpiId = () => {
     soundEngine.playPop();
     navigator.clipboard.writeText(upiId);
@@ -400,15 +434,53 @@ export const KhatPaymentModal = ({
               </span>
             </div>
 
-            {/* Pay with UPI Action Button (Opens compatible UPI app on device) */}
-            <a
-              href={universalUpiUrl}
-              className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#9a0002] to-[#c81e3b] hover:from-[#b30d1a] hover:to-[#e11d48] text-white text-xs font-bold flex items-center justify-center space-x-2 shadow-md shadow-[#9a0002]/25 transition-all active:scale-95 cursor-pointer text-center"
-              title={`Pay with UPI to ${payeeName}`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-pink-200" />
-              <span>Pay with UPI (₹{amount})</span>
-            </a>
+            {/* Pay with UPI Action Buttons (Reliable Mobile 1-Tap App Launchers & Universal UPI) */}
+            <div className="space-y-1.5 w-full">
+              <button
+                type="button"
+                onClick={() => handleLaunchUpi('universal')}
+                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#9a0002] to-[#c81e3b] hover:from-[#b30d1a] hover:to-[#e11d48] text-white text-xs font-bold flex items-center justify-center space-x-2 shadow-md shadow-[#9a0002]/25 transition-all active:scale-95 cursor-pointer text-center"
+                title={`Pay with UPI to ${payeeName}`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-pink-200" />
+                <span>⚡ Pay with Any UPI App (₹{amount})</span>
+              </button>
+
+              {/* 1-Tap Quick Launchers for GPay, PhonePe, Paytm */}
+              <div className="grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleLaunchUpi('gpay')}
+                  className="py-1.5 px-1 rounded-xl bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] text-[10px] font-bold text-[#4a0717] flex items-center justify-center space-x-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                  title="Pay directly via Google Pay"
+                >
+                  <span>🔵 GPay</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLaunchUpi('phonepe')}
+                  className="py-1.5 px-1 rounded-xl bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] text-[10px] font-bold text-[#4a0717] flex items-center justify-center space-x-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                  title="Pay directly via PhonePe"
+                >
+                  <span>🟣 PhonePe</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLaunchUpi('paytm')}
+                  className="py-1.5 px-1 rounded-xl bg-[#faf4ec] hover:bg-[#fdeaea] border border-[#ebdcd0] text-[10px] font-bold text-[#4a0717] flex items-center justify-center space-x-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                  title="Pay directly via Paytm"
+                >
+                  <span>🔷 Paytm</span>
+                </button>
+              </div>
+
+              {/* Helpful Desktop notification toast if triggered on PC */}
+              {upiToast && (
+                <div className="p-2 rounded-xl bg-[#fdeaea] border border-[#f8c8ce] text-[10px] text-[#9a0002] font-bold text-center animate-fadeIn">
+                  {upiToast}
+                </div>
+              )}
+            </div>
 
             {/* Verified Receiver Details Card (Extracted directly from QR) */}
             <div className="p-2 px-2.5 rounded-xl bg-[#faf4ec] border border-[#ebdcd0] text-xs space-y-1 text-left">

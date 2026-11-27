@@ -152,7 +152,22 @@ export function verifyItemToken(token, expectedItemId = null) {
  * Main API Request Dispatcher
  */
 export async function handleApiRequest(req, res) {
-  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  // Robust pathname resolution across local Node, Express, and Vercel serverless catch-all functions
+  let rawUrl = req.url || '/api';
+  if (req.query && req.query.path) {
+    const subPath = Array.isArray(req.query.path) ? req.query.path.join('/') : req.query.path;
+    const queryIdx = (req.url || '').indexOf('?');
+    const queryString = queryIdx !== -1 ? req.url.slice(queryIdx) : '';
+    rawUrl = `/api/${subPath}${queryString}`;
+  } else if (req.headers && req.headers['x-matched-path'] && req.headers['x-matched-path'].startsWith('/api')) {
+    rawUrl = req.headers['x-matched-path'];
+  } else if (req.headers && req.headers['x-forwarded-url'] && req.headers['x-forwarded-url'].startsWith('/api')) {
+    rawUrl = req.headers['x-forwarded-url'];
+  } else if (req.headers && req.headers['x-original-url'] && req.headers['x-original-url'].startsWith('/api')) {
+    rawUrl = req.headers['x-original-url'];
+  }
+
+  const urlObj = new URL(rawUrl, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
   const method = req.method;
 
@@ -189,8 +204,16 @@ export async function handleApiRequest(req, res) {
 
   try {
     // ------------------------------------------------------------------------
-    // Health Check Endpoint for Render / Railway / Uptime monitoring
+    // API Root & Health Check Endpoint for Vercel / Render / Uptime monitoring
     // ------------------------------------------------------------------------
+    if ((pathname === '/api' || pathname === '/api/') && method === 'GET') {
+      return jsonResponse(200, {
+        status: 'ok',
+        service: 'Khat For You API',
+        timestamp: new Date().toISOString()
+      });
+    }
+
     if (pathname === '/api/health' && method === 'GET') {
       return jsonResponse(200, {
         status: 'ok',

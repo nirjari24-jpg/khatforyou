@@ -823,9 +823,9 @@ export const AnimatedEditorView = ({
 
   return (
     <div className="flex flex-col h-full w-full bg-[#fffdf9] overflow-hidden select-none animate-fadeIn">
-      {/* ================= TOP STUDIO HEADER ================= */}
-      <header className="h-12 sm:h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-1.5 sm:px-6 flex items-center justify-between shrink-0 z-30 gap-1 sm:gap-2">
-        <div className="flex items-center space-x-1 sm:space-x-3 shrink-0 min-w-0">
+      {/* ================= TOP STUDIO HEADER (RESPONSIVE & ALWAYS SHOWS PLAY & SHARE) ================= */}
+      <header className="h-12 sm:h-14 bg-[#fffdf9] border-b border-[#ebdcd0] px-1.5 sm:px-4 md:px-6 flex items-center justify-between shrink-0 z-30 gap-1 sm:gap-2">
+        <div className="flex items-center space-x-1 sm:space-x-2 flex-1 min-w-0 max-w-[120px] xs:max-w-[160px] sm:max-w-[220px] md:max-w-xs">
           {onNavigateHome && (
             <button
               onClick={onNavigateHome}
@@ -837,7 +837,7 @@ export const AnimatedEditorView = ({
             </button>
           )}
 
-          <div className="flex items-center space-x-1 sm:space-x-2 min-w-0">
+          <div className="flex items-center space-x-1 sm:space-x-2 min-w-0 flex-1">
             <Film className="w-3.5 h-3.5 text-[#9a0002] shrink-0 hidden xs:block" />
             <input
               type="text"
@@ -853,23 +853,22 @@ export const AnimatedEditorView = ({
           </div>
         </div>
 
-        {/* Right Action Buttons: Exactly 5 buttons (AI Suggestions, Play Story, New Letter, Save, Share) */}
-        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+        {/* Right Action Buttons: Play Story & Share ALWAYS fully visible & accessible */}
+        <div className="flex items-center space-x-1 sm:space-x-2 shrink-0 z-10">
           {/* 1. AI Suggestion */}
           <button
             onClick={() => setShowStoryModal(true)}
-            className="p-1.5 sm:px-3 sm:py-1.5 rounded-full bg-[#fdeaea] hover:bg-[#fad4dc] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 flex items-center space-x-1"
+            className="p-1.5 md:px-3 md:py-1.5 rounded-full bg-[#fdeaea] hover:bg-[#fad4dc] border border-[#f8c8ce] text-xs font-bold text-[#9a0002] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 flex items-center space-x-1"
             title="AI Story & Scene Suggestions"
           >
             <Wand2 className="w-3.5 h-3.5" />
             <span className="hidden md:inline">AI Suggestions</span>
-            <span className="hidden sm:inline md:hidden">AI</span>
           </button>
 
           {/* 2. Play Story */}
           <button
             onClick={() => setShowPlayerModal(true)}
-            className="flex items-center space-x-1 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#6e0d25] hover:bg-[#881030] text-white text-xs font-bold shadow-md shadow-[#6e0d25]/20 transition-all active:scale-95 cursor-pointer shrink-0"
+            className="flex items-center space-x-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#6e0d25] hover:bg-[#881030] text-white text-xs font-bold shadow-md shadow-[#6e0d25]/20 transition-all active:scale-95 cursor-pointer shrink-0"
             title="Interactive Story Unboxing Preview"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
@@ -877,25 +876,24 @@ export const AnimatedEditorView = ({
             <span className="sm:hidden">Play</span>
           </button>
 
-          {/* 3. New Letter */}
+          {/* 3. New Letter (Large screens only to preserve mobile action bar) */}
           <button
             onClick={handleStartNewStory}
-            className="hidden sm:flex items-center space-x-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+            className="hidden lg:flex items-center space-x-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
             title="Start a new blank animated letter"
           >
             <Plus className="w-3.5 h-3.5 text-[#9a0002]" />
-            <span className="hidden md:inline">New Letter</span>
-            <span className="md:hidden">New</span>
+            <span>New Letter</span>
           </button>
 
           {/* 4. Save */}
           <button
             onClick={handleSaveToCollection}
-            className="flex items-center space-x-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] transition-all cursor-pointer shrink-0"
+            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#faf4ec] border border-[#ebdcd0] text-xs font-bold text-[#6e0d25] transition-all cursor-pointer shrink-0 flex items-center space-x-1"
             title="Save animated letter to collection"
           >
             {savedSuccess ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Save className="w-3.5 h-3.5 text-[#6e0d25]" />}
-            <span className="hidden xs:inline">{savedSuccess ? 'Saved!' : 'Save'}</span>
+            <span className="hidden sm:inline">{savedSuccess ? 'Saved!' : 'Save'}</span>
           </button>
 
           {/* 5. Share */}
