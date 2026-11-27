@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   RotateCw,
   Trash2,
+  X,
   Copy,
   Sparkles,
   Move,
@@ -627,20 +628,16 @@ export const AnimatedCanvas = ({
           </div>
         )}
 
-        {/* Floating Quick Action Bar for Active Character on Canvas */}
+        {/* Floating Quick Action Bar for Active Character on Canvas (Clean & Non-Overlapping) */}
         {!selectedElement && activeChar && !isPlaying && (
-          <div className="absolute -top-12 left-1/2 -translate-x-1/2 z-30 bg-[#fffdf9]/95 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#ebdcd0] shadow-xl flex items-center space-x-2 text-xs text-[#6e0d25] animate-scaleUp">
-            <div className="flex items-center space-x-1.5 pr-2 border-r border-[#ebdcd0]">
-              <Move className="w-3.5 h-3.5 text-[#9a0002]" />
-              <span className="font-bold text-[11px] text-[#6e0d25]">Char {selectedCharSlot + 1}</span>
-              <span className="text-[10px] text-[#883144] font-mono bg-[#faf4ec] px-1.5 py-0.5 rounded border border-[#ebdcd0]/70">
-                {activeChar.x ?? (selectedCharSlot === 0 ? 26 : 66)}%, {activeChar.bottom ?? 14}%
-              </span>
-            </div>
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30 bg-[#fffdf9]/95 backdrop-blur-md px-2.5 py-1 rounded-full border border-[#ebdcd0] shadow-xl flex items-center space-x-1.5 text-xs text-[#6e0d25] animate-scaleUp max-w-[94%] overflow-x-auto no-scrollbar">
+            <span className="font-bold text-[11px] text-[#9a0002] pl-1 pr-1.5 border-r border-[#ebdcd0] shrink-0">
+              {activeChar.role ? activeChar.role.charAt(0).toUpperCase() + activeChar.role.slice(1) : `Char ${selectedCharSlot + 1}`}
+            </span>
 
             <button
               onClick={handleFlipSelectedChar}
-              className="px-2 py-0.5 rounded-md hover:bg-[#faf4ec] text-[#6e0d25] font-semibold text-[11px] flex items-center space-x-1 transition-colors"
+              className="px-2 py-0.5 rounded-md hover:bg-[#faf4ec] text-[#6e0d25] font-semibold text-[11px] flex items-center space-x-1 transition-colors shrink-0"
               title="Flip Facing Direction"
             >
               <RotateCw className="w-3 h-3 text-[#9a0002]" />
@@ -670,7 +667,7 @@ export const AnimatedCanvas = ({
                 if (onUpdateSceneVisual) onUpdateSceneVisual({ characters: updated });
                 if (onOpenCharDrawer) onOpenCharDrawer();
               }}
-              className={`px-2 py-0.5 rounded-md font-semibold text-[11px] flex items-center space-x-1 transition-colors ${
+              className={`px-2 py-0.5 rounded-md font-semibold text-[11px] flex items-center space-x-1 transition-colors shrink-0 ${
                 activeChar?.speechBubble?.enabled && activeChar?.speechBubble?.text
                   ? 'bg-[#9a0002] text-white shadow-xs'
                   : 'hover:bg-[#faf4ec] text-[#6e0d25]'
@@ -678,69 +675,38 @@ export const AnimatedCanvas = ({
               title="Add or Edit Storybook Speech Bubble for this Character"
             >
               <MessageSquare className="w-3 h-3" />
-              <span>{activeChar?.speechBubble?.enabled && activeChar?.speechBubble?.text ? 'Bubble 💬' : '+ Bubble 💬'}</span>
+              <span>{activeChar?.speechBubble?.enabled && activeChar?.speechBubble?.text ? 'Bubble 💬' : '+ Dialogue'}</span>
             </button>
 
-            {/* Direct Size Controls with Slider & Quick Steppers */}
-            <div className="flex items-center space-x-1.5 pl-1 pr-1.5 py-0.5 rounded-lg bg-[#faf4ec] border border-[#ebdcd0]/70">
-              <span className="text-[10px] font-bold text-[#883144]">Size:</span>
+            {/* Direct Size Stepper (- / +) */}
+            <div className="flex items-center space-x-1 pl-1 pr-1.5 py-0.5 rounded-lg bg-[#faf4ec] border border-[#ebdcd0]/70 shrink-0">
               <button
                 onClick={() => handleScaleSelectedChar(-0.1)}
-                className="w-5 h-5 rounded hover:bg-[#fffdf9] font-bold text-[#6e0d25] flex items-center justify-center text-xs border border-transparent hover:border-[#ebdcd0]"
-                title="Smaller Size (-10%)"
+                className="w-5 h-5 rounded hover:bg-[#fffdf9] font-bold text-[#6e0d25] flex items-center justify-center text-xs"
+                title="Smaller Size"
               >
                 -
               </button>
-              <input
-                type="range"
-                min="50"
-                max="180"
-                step="5"
-                value={Math.round((activeChar.scale || 1) * 100)}
-                onChange={(e) => handleSetSelectedCharScale(Number(e.target.value) / 100)}
-                className="w-16 accent-[#9a0002] h-1.5 bg-[#ebdcd0] rounded-lg cursor-pointer"
-                title="Drag to adjust character scale"
-              />
+              <span className="text-[10px] font-mono font-bold text-[#9a0002] min-w-[28px] text-center">
+                {Math.round((activeChar.scale || 1) * 100)}%
+              </span>
               <button
                 onClick={() => handleScaleSelectedChar(0.1)}
-                className="w-5 h-5 rounded hover:bg-[#fffdf9] font-bold text-[#6e0d25] flex items-center justify-center text-xs border border-transparent hover:border-[#ebdcd0]"
-                title="Larger Size (+10%)"
+                className="w-5 h-5 rounded hover:bg-[#fffdf9] font-bold text-[#6e0d25] flex items-center justify-center text-xs"
+                title="Larger Size"
               >
                 +
               </button>
-              <span className="text-[10px] font-mono px-1 font-bold text-[#9a0002] min-w-[32px] text-center">
-                {Math.round((activeChar.scale || 1) * 100)}%
-              </span>
             </div>
 
-            {/* Quick Size Presets */}
-            <div className="flex items-center space-x-1">
-              {[
-                { label: 'S', scale: 0.8, tip: 'Small (80%)' },
-                { label: 'M', scale: 1.0, tip: 'Normal (100%)' },
-                { label: 'L', scale: 1.3, tip: 'Large (130%)' }
-              ].map((sz) => (
-                <button
-                  key={sz.label}
-                  onClick={() => handleSetSelectedCharScale(sz.scale)}
-                  className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold transition-all ${
-                    Math.abs((activeChar.scale || 1) - sz.scale) < 0.08
-                      ? 'bg-[#9a0002] text-white'
-                      : 'bg-[#faf4ec] text-[#6e0d25] hover:bg-[#ebdcd0]'
-                  }`}
-                  title={sz.tip}
-                >
-                  {sz.label}
-                </button>
-              ))}
-            </div>
-
-            {onOpenCharDrawer && (
+            {/* Deselect / Close */}
+            {onSelectCharSlot && (
               <button
-                onClick={onOpenCharDrawer}
-                className="ml-0.5 px-2.5 py-0.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white font-bold text-[10px] transition-colors shadow-xs"
+                onClick={() => onSelectCharSlot(null)}
+                className="p-1 rounded-full hover:bg-[#faf4ec] text-[#883144] hover:text-[#9a0002] shrink-0"
+                title="Deselect Character"
               >
-                All Controls
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>

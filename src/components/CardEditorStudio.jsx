@@ -1964,11 +1964,10 @@ export const CardEditorStudio = ({
             )}
           </div>
 
-          {/* Canva-style Bottom Right Zoom & Canvas Controls */}
-          {/* Matches the slider and percentage shown in the user's screenshot! */}
+          {/* Canva-style Bottom Right Zoom & Canvas Controls (Desktop only to prevent cluttering mobile screen) */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-2 right-2 sm:bottom-5 sm:right-5 flex items-center space-x-1.5 sm:space-x-2 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 sm:px-3.5 py-1 sm:py-1.5 shadow-lg z-20 text-xs font-bold text-[#6e0d25]"
+            className="hidden sm:flex absolute bottom-2 right-2 sm:bottom-5 sm:right-5 items-center space-x-1.5 sm:space-x-2 bg-[#fffdf9]/95 backdrop-blur-md border border-[#ebdcd0] rounded-full px-2.5 sm:px-3.5 py-1 sm:py-1.5 shadow-lg z-20 text-xs font-bold text-[#6e0d25]"
           >
             <button
               onClick={() => setZoomLevel((z) => Math.max(0.4, Math.round((z - 0.1) * 10) / 10))}

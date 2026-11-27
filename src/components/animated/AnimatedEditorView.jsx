@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Wand2,
   Play,
+  Pause,
   RotateCcw,
   Undo2,
   Redo2,
@@ -26,6 +27,9 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Sliders,
   X,
   Trash2,
   Copy,
@@ -100,6 +104,7 @@ export const AnimatedEditorView = ({
   const [showCustomSceneModal, setShowCustomSceneModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [isTimelineExpanded, setIsTimelineExpanded] = useState(false);
 
   // Canva-Style Collapsible Flyout Drawer
   // Default: null (CLOSED initially so the canvas has maximum space and is not congested!)
@@ -2166,8 +2171,8 @@ export const AnimatedEditorView = ({
               />
             </div>
 
-            {/* Bottom-Right Zoom Controls */}
-            <div className="absolute right-4 bottom-4 z-20 flex items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-[#ebdcd0] shadow-md text-xs font-bold text-[#6e0d25]">
+            {/* Bottom-Right Zoom Controls (Desktop only to prevent cluttering mobile stage) */}
+            <div className="hidden sm:flex absolute right-4 bottom-4 z-20 items-center space-x-1.5 bg-[#fffdf9]/95 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-[#ebdcd0] shadow-md text-xs font-bold text-[#6e0d25]">
               <button
                 onClick={() => setZoomLevel((prev) => Math.max(0.6, prev - 0.1))}
                 className="p-1 hover:text-[#9a0002]"
@@ -2195,25 +2200,106 @@ export const AnimatedEditorView = ({
             </div>
           </div>
 
-          {/* ================= BOTTOM ROW: FULL STORY TIMELINE BAR ================= */}
-          <div className="shrink-0 border-t border-[#ebdcd0] bg-[#fffdf9] p-2 sm:p-3 z-10">
-            <AnimatedTimelineBar
-              scenes={letter.scenes}
-              activeSceneIndex={activeSceneIndex}
-              onSelectScene={handleSelectScene}
-              onUpdateSceneDuration={handleUpdateSceneDuration}
-              onUpdateSceneTransition={handleUpdateSceneTransition}
-              onUpdateSceneBackground={handleUpdateSceneBackground}
-              currentTime={currentTime}
-              totalDuration={totalDuration}
-              isPlaying={isPlaying}
-              onPlay={play}
-              onPause={pause}
-              onRestart={restart}
-              onSeek={seek}
-              playbackSpeed={playbackSpeed}
-              onChangeSpeed={setPlaybackSpeed}
-            />
+          {/* ================= BOTTOM ROW: STORY SCENE STRIP & COLLAPSIBLE TIMELINE ================= */}
+          <div className="shrink-0 border-t border-[#ebdcd0] bg-[#fffdf9] z-20 shadow-sm select-none">
+            {isTimelineExpanded ? (
+              /* Expanded Detailed Timeline Mode */
+              <div className="p-2 sm:p-3 relative">
+                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-[#ebdcd0]/60">
+                  <div className="flex items-center space-x-2 text-xs font-bold text-[#6e0d25]">
+                    <Sliders className="w-3.5 h-3.5 text-[#9a0002]" />
+                    <span>Story Timeline & Duration Editor</span>
+                  </div>
+                  <button
+                    onClick={() => setIsTimelineExpanded(false)}
+                    className="flex items-center space-x-1 px-2.5 py-1 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] text-[#6e0d25] hover:text-[#9a0002] border border-[#ebdcd0] text-xs font-bold transition-all cursor-pointer"
+                    title="Minimize Timeline"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                    <span>Minimize Timeline</span>
+                  </button>
+                </div>
+
+                <AnimatedTimelineBar
+                  scenes={letter.scenes}
+                  activeSceneIndex={activeSceneIndex}
+                  onSelectScene={handleSelectScene}
+                  onUpdateSceneDuration={handleUpdateSceneDuration}
+                  onUpdateSceneTransition={handleUpdateSceneTransition}
+                  onUpdateSceneBackground={handleUpdateSceneBackground}
+                  currentTime={currentTime}
+                  totalDuration={totalDuration}
+                  isPlaying={isPlaying}
+                  onPlay={play}
+                  onPause={pause}
+                  onRestart={restart}
+                  onSeek={seek}
+                  playbackSpeed={playbackSpeed}
+                  onChangeSpeed={setPlaybackSpeed}
+                />
+              </div>
+            ) : (
+              /* Compact, Uncluttered Scene Strip (Default on Mobile & Clean Studio) */
+              <div className="h-12 px-2 sm:px-4 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+                {/* Left: Play/Pause & Elapsed Time */}
+                <div className="flex items-center space-x-1.5 shrink-0">
+                  <button
+                    onClick={isPlaying ? pause : play}
+                    className="w-8 h-8 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white flex items-center justify-center shadow-sm active:scale-95 transition-all cursor-pointer"
+                    title={isPlaying ? 'Pause Story' : 'Play Story'}
+                  >
+                    {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current ml-0.5" />}
+                  </button>
+
+                  <span className="font-mono text-[11px] font-bold text-[#4a0717] bg-[#fdeaea] px-2 py-1 rounded-lg border border-[#f8c8ce]">
+                    {currentTime.toFixed(1)}s / {totalDuration.toFixed(1)}s
+                  </span>
+                </div>
+
+                {/* Center: Scrollable Scene Navigation Pills */}
+                <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-1">
+                  {(letter.scenes || []).map((sc, sIdx) => {
+                    const isActive = sIdx === activeSceneIndex;
+                    return (
+                      <button
+                        key={sc.id || sIdx}
+                        onClick={() => handleSelectScene(sIdx)}
+                        className={`flex items-center space-x-1 px-2.5 py-1 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                          isActive
+                            ? 'bg-[#9a0002] text-white shadow-xs'
+                            : 'bg-[#faf4ec] text-[#6e0d25] hover:bg-[#fdeaea] border border-[#ebdcd0]'
+                        }`}
+                        title={`Switch to Scene ${sIdx + 1}`}
+                      >
+                        <span>Scene {sIdx + 1}</span>
+                        <span className={`text-[10px] font-mono ${isActive ? 'text-pink-200' : 'text-[#883144]'}`}>
+                          {sc.duration || 4.5}s
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    onClick={handleAddScene}
+                    className="p-1 rounded-xl bg-[#faf4ec] hover:bg-[#fdeaea] text-[#9a0002] border border-[#ebdcd0] text-xs font-bold transition-all shrink-0 cursor-pointer"
+                    title="Add Scene"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {/* Right: Expand Full Timeline Button */}
+                <button
+                  onClick={() => setIsTimelineExpanded(true)}
+                  className="flex items-center space-x-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#faf4ec] hover:bg-[#fdeaea] text-[#6e0d25] hover:text-[#9a0002] border border-[#ebdcd0] text-xs font-bold transition-all shrink-0 cursor-pointer"
+                  title="Expand Full Timeline Editor"
+                >
+                  <Sliders className="w-3.5 h-3.5 text-[#9a0002]" />
+                  <span className="hidden xs:inline">Timeline</span>
+                  <ChevronUp className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
           </div>
         </main>
       </div>

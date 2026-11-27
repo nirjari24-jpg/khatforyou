@@ -281,8 +281,8 @@ export const AnimatedTimelineBar = ({
           </div>
         </div>
 
-        {/* Scrub Helper Bar */}
-        <div className="flex items-center justify-between text-[11px] text-[#883144] pt-0.5">
+        {/* Scrub Helper Bar (Desktop only, hidden on mobile for clean breathing room) */}
+        <div className="hidden md:flex items-center justify-between text-[11px] text-[#883144] pt-0.5">
           <span>Click or drag anywhere on the timeline to scrub playhead</span>
           <span>Drag the right edge of any scene block to adjust its duration</span>
         </div>

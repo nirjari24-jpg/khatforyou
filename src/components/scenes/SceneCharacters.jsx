@@ -295,10 +295,8 @@ export const SceneCharacters = ({
 
             {/* Character Info & Scale Badge (shown when selected) */}
             {interactive && isSelected && (
-              <div className="absolute -top-7 left-1/2 -translate-x-1/2 pointer-events-none flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#6e0d25] text-white text-[9px] font-bold shadow-md whitespace-nowrap z-30 animate-fadeIn border border-[#f8c8ce]/30">
-                <span>Char {idx + 1}</span>
-                <span className="text-[#f8c8ce] font-mono">{Math.round((char.scale || 1) * 100)}%</span>
-                <span className="opacity-70 font-mono">({targetX}%, {bottom}%)</span>
+              <div className="absolute -top-7 left-1/2 -translate-x-1/2 pointer-events-none flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#6e0d25] text-white text-[10px] font-bold shadow-md whitespace-nowrap z-30 animate-fadeIn border border-[#f8c8ce]/30">
+                <span>{char.role ? char.role.charAt(0).toUpperCase() + char.role.slice(1) : `Char ${idx + 1}`}</span>
               </div>
             )}
 
