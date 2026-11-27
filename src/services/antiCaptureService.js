@@ -37,7 +37,7 @@
 
 class AntiCaptureService {
   constructor() {
-    this.isPreviewProtected = false;
+    this.isPreviewProtected = true; // Active across sensitive surfaces & previews
     this.previewElement = null;
     this.isDeterrentActive = false;
     this.deterrentReason = '';
@@ -50,20 +50,27 @@ class AntiCaptureService {
     if (this.initialized || typeof window === 'undefined') return;
     this.initialized = true;
 
-    // Listen for PrintScreen and screenshot-related hotkeys
+    // 1. Intercept Web Display Capture API (Screen Recording in Browsers/Extensions)
+    try {
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function') {
+        const origGetDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getDisplayMedia = async (...args) => {
+          this.triggerPreviewDeterrent('screen_recording_api', 5000);
+          throw new Error('Screen recording is restricted on Khat For You.');
+        };
+      }
+    } catch {}
+
+    // 2. Listen for PrintScreen and screenshot-related hotkeys
     window.addEventListener(
       'keydown',
       (e) => {
-        // Only trigger deterrent behavior if a protected preview is currently active
-        if (!this.isPreviewProtected) return;
-
         // PrintScreen Key
         if (e.key === 'PrintScreen' || e.keyCode === 44) {
           e.preventDefault?.();
-          this.triggerPreviewDeterrent('printscreen', 1500);
-          try {
-            navigator.clipboard?.writeText?.('');
-          } catch {}
+          e.stopPropagation?.();
+          this.triggerPreviewDeterrent('printscreen', 2500);
+          this.wipeClipboard();
           return;
         }
 
@@ -74,34 +81,67 @@ class AntiCaptureService {
         if (isCtrlOrMeta && key === 'P') {
           e.preventDefault?.();
           e.stopPropagation?.();
-          this.triggerPreviewDeterrent('print', 1500);
+          this.triggerPreviewDeterrent('print', 2500);
           return;
         }
 
-        // Snipping Tool / Screenshot Shortcuts (Win+Shift+S / Ctrl+Shift+S / Cmd+Shift+4)
-        if (isCtrlOrMeta && e.shiftKey && (key === 'S' || key === '4' || key === '3')) {
+        // Snipping Tool / Screenshot Shortcuts:
+        // Windows: Win+Shift+S, Ctrl+Shift+S
+        // macOS: Cmd+Shift+3, Cmd+Shift+4, Cmd+Shift+5
+        if ((isCtrlOrMeta && e.shiftKey && (key === 'S' || key === '3' || key === '4' || key === '5')) ||
+            (e.altKey && (e.key === 'PrintScreen' || e.keyCode === 44))) {
           e.preventDefault?.();
-          this.triggerPreviewDeterrent('screenshot_shortcut', 1500);
+          e.stopPropagation?.();
+          this.triggerPreviewDeterrent('screenshot_shortcut', 2500);
+          this.wipeClipboard();
           return;
         }
       },
       true
     );
 
-    // Clean clipboard on PrintScreen keyup
+    // 3. Clean clipboard on PrintScreen keyup
     window.addEventListener(
       'keyup',
       (e) => {
-        if (!this.isPreviewProtected) return;
         if (e.key === 'PrintScreen' || e.keyCode === 44) {
-          this.triggerPreviewDeterrent('printscreen', 1500);
-          try {
-            navigator.clipboard?.writeText?.('');
-          } catch {}
+          this.triggerPreviewDeterrent('printscreen', 2500);
+          this.wipeClipboard();
         }
       },
       true
     );
+
+    // 4. Window blur & visibility change detection (Snipping Tool, OBS, recording overlays)
+    window.addEventListener('blur', () => {
+      // When Snipping Tool or screen recorder launches, it steals window focus
+      this.triggerPreviewDeterrent('window_blur', 1800);
+    });
+
+    window.addEventListener('focus', () => {
+      // When returning to window, dismiss blur deterrent after brief pause
+      if (this.deterrentReason === 'window_blur' || this.deterrentReason === 'visibility_hidden') {
+        setTimeout(() => {
+          this.isDeterrentActive = false;
+          this.deterrentReason = '';
+          this.notify();
+        }, 300);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.triggerPreviewDeterrent('visibility_hidden', 1800);
+      }
+    });
+  }
+
+  wipeClipboard() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText('');
+      }
+    } catch {}
   }
 
   /**
@@ -125,9 +165,9 @@ class AntiCaptureService {
   }
 
   /**
-   * Briefly blur/obscure the protected preview upon screenshot attempt
+   * Black out the screen upon screenshot or recording attempt
    */
-  triggerPreviewDeterrent(reason = 'printscreen', durationMs = 1500) {
+  triggerPreviewDeterrent(reason = 'printscreen', durationMs = 2500) {
     if (this.flashTimeout) clearTimeout(this.flashTimeout);
     this.isDeterrentActive = true;
     this.deterrentReason = reason;
