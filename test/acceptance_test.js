@@ -582,6 +582,106 @@ async function runTests() {
 
     const exportModalSrc = fs.readFileSync('src/components/ExportModal.jsx', 'utf-8');
     assert(exportModalSrc.includes('Recipient Views') && exportModalSrc.includes('viewCount'), 'ExportModal displays viewer metrics to the creator');
+
+    // ------------------------------------------------------------------------
+    // Criterion 20: Razorpay Standard Web Checkout Integration
+    // ------------------------------------------------------------------------
+    console.log('\n--- Criterion 20: Razorpay Standard Web Checkout Integration ---');
+
+    // 1. Config Endpoint exposes Razorpay key and enabled state
+    const rzpConfigRes = await fetch(`${baseUrl}/api/payment/config`);
+    const rzpConfig = await rzpConfigRes.json();
+    assert(rzpConfig.razorpayEnabled === true, 'Razorpay is enabled in payment config');
+    assert(rzpConfig.razorpayKeyId === 'rzp_test_U5Rg5vIvzOgDRI', 'Razorpay test Key ID returned in config');
+
+    // 2. Razorpay Order Creation: Validate amount >= 100 paise
+    const lowAmountRes = await fetch(`${baseUrl}/api/create-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 50 })
+    });
+    assert(lowAmountRes.status === 400, 'Order creation with < 100 paise rejected with HTTP 400');
+
+    // 3. Razorpay Order Creation: Valid amount (1000 paise = ₹10)
+    const validOrderRes = await fetch(`${baseUrl}/api/create-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount: 1000,
+        currency: 'INR',
+        receipt: 'rcpt_test_rzp_' + Date.now()
+      })
+    });
+    assert(validOrderRes.status === 200, 'Razorpay order created with HTTP 200');
+    const validOrderData = await validOrderRes.json();
+    assert(Boolean(validOrderData.order_id), `Valid Razorpay order_id issued: ${validOrderData.order_id}`);
+    assert(validOrderData.amount === 1000, 'Order amount matches 1000 paise');
+    assert(validOrderData.currency === 'INR', 'Order currency is INR');
+
+    // 4. Razorpay Signature Verification: Missing fields return 400
+    const missingVerifyRes = await fetch(`${baseUrl}/api/verify-payment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        order_id: validOrderData.order_id
+      })
+    });
+    assert(missingVerifyRes.status === 400, 'Missing payment_id or signature rejected with HTTP 400');
+
+    // 5. Razorpay Signature Verification: Tampered signature rejected with 400
+    const fakePaymentId = 'pay_' + crypto.randomBytes(8).toString('hex');
+    const tamperedVerifyRes = await fetch(`${baseUrl}/api/verify-payment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        order_id: validOrderData.order_id,
+        payment_id: fakePaymentId,
+        signature: 'invalid_forged_signature_hex_value'
+      })
+    });
+    assert(tamperedVerifyRes.status === 400, 'Tampered/mismatched signature rejected with HTTP 400');
+
+    // 6. Razorpay Signature Verification: Valid HMAC-SHA256 signature verified & unlocked
+    const genuinePaymentId = 'pay_' + crypto.randomBytes(8).toString('hex');
+    const secretKey = 'j54sPk2ChwLHk1FttKbAVF3y';
+    const validSignature = crypto
+      .createHmac('sha256', secretKey)
+      .update(`${validOrderData.order_id}|${genuinePaymentId}`)
+      .digest('hex');
+
+    const rzpTargetItem = 'rzp_item_' + Date.now();
+    const validVerifyRes = await fetch(`${baseUrl}/api/verify-payment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        itemId: rzpTargetItem,
+        order_id: validOrderData.order_id,
+        payment_id: genuinePaymentId,
+        razorpay_signature: validSignature
+      })
+    });
+    assert(validVerifyRes.status === 200, 'Valid signature accepted with HTTP 200');
+    const validVerifyData = await validVerifyRes.json();
+    assert(validVerifyData.success === true, 'Signature verification success: true');
+    assert(validVerifyData.status === 'approved', 'Payment status marked as approved');
+    assert(Boolean(validVerifyData.token), 'Cryptographically signed entitlement token issued');
+
+    // 7. Verify creation unlocked and can generate public share link
+    const rzpShareRes = await fetch(`${baseUrl}/api/share/create-link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        itemId: rzpTargetItem,
+        verificationToken: validVerifyData.token,
+        cardData: {
+          recipientName: 'Aarav',
+          message: 'Happy Anniversary with Razorpay unlock!'
+        }
+      })
+    });
+    assert(rzpShareRes.status === 200, 'Razorpay verified item successfully unlocks public share link');
+    const rzpShareData = await rzpShareRes.json();
+    assert(Boolean(rzpShareData.shareUrl), `Share URL generated: ${rzpShareData.shareUrl}`);
   } catch (err) {
     console.error('Test execution error:', err);
     failed++;

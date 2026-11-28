@@ -98,7 +98,8 @@ function checkSimulatedError() {
 export async function mongoGetOrder(orderId) {
   checkSimulatedError();
   if (db && isConnected) {
-    return await db.collection('khat_orders').findOne({ orderId });
+    const doc = await db.collection('khat_orders').findOne({ orderId });
+    if (doc) return doc;
   }
   return inMemoryStore.orders.get(orderId) || null;
 }
@@ -106,7 +107,8 @@ export async function mongoGetOrder(orderId) {
 export async function mongoGetOrderByItemId(itemId) {
   checkSimulatedError();
   if (db && isConnected) {
-    return await db.collection('khat_orders').findOne({ itemId });
+    const doc = await db.collection('khat_orders').findOne({ itemId });
+    if (doc) return doc;
   }
   for (const order of inMemoryStore.orders.values()) {
     if (order.itemId === itemId) return order;
@@ -185,7 +187,8 @@ export async function mongoGetPaidItem(itemId) {
   checkSimulatedError();
   if (!itemId) return null;
   if (db && isConnected) {
-    return await db.collection('khat_paid_items').findOne({ itemId });
+    const doc = await db.collection('khat_paid_items').findOne({ itemId });
+    if (doc) return doc;
   }
   return inMemoryStore.paidItems.get(itemId) || null;
 }

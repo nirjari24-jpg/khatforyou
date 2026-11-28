@@ -119,9 +119,25 @@ export const getPendingPaymentRecords = () => {
 };
 
 /**
+ * Safe JSON parser helper to prevent "Unexpected token 'T', 'The page c'... is not valid JSON"
+ */
+async function safeJsonParse(response) {
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    if (!response.ok) {
+      const cleanSnippet = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+      throw new Error(`Server error (${response.status}): ${cleanSnippet || response.statusText}`);
+    }
+    throw new Error('Server returned invalid JSON response');
+  }
+}
+
+/**
  * Create a separate payment order for each intended share on the backend
  */
-export const createPaymentOrder = async (itemId, itemType = 'card', title = '') => {
+export const createPaymentOrder = async (itemId, itemType = 'card', title = '', extra = {}) => {
   if (!itemId) throw new Error('itemId is required');
 
   const res = await fetch('/api/payment/create-order', {
@@ -130,11 +146,12 @@ export const createPaymentOrder = async (itemId, itemType = 'card', title = '') 
     body: JSON.stringify({
       itemId,
       itemType,
-      title
+      title,
+      ...extra
     })
   });
 
-  const data = await res.json();
+  const data = await safeJsonParse(res);
   if (!res.ok || !data.success) {
     throw new Error(data.error || 'Failed to create payment order');
   }
@@ -231,7 +248,7 @@ export const submitPaymentForVerification = async (itemId, { utr = '', payerName
     })
   });
 
-  const data = await res.json();
+  const data = await safeJsonParse(res);
   if (!res.ok || !data.success) {
     throw new Error(data.error || 'Failed to submit transaction reference');
   }
@@ -287,22 +304,35 @@ export const cancelOrRetryPendingPayment = async (itemId) => {
 };
 
 /**
- * Verify Razorpay payment on server (if gateway configured)
+ * Verify Razorpay payment on server
  */
-export const verifyRazorpayPayment = async ({ itemId, orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature }) => {
-  const res = await fetch('/api/payment/verify-razorpay', {
+export const verifyRazorpayPayment = async ({
+  itemId,
+  orderId,
+  order_id,
+  payment_id,
+  razorpay_order_id,
+  razorpay_payment_id,
+  razorpay_signature
+}) => {
+  const finalOrderId = razorpay_order_id || order_id;
+  const finalPaymentId = razorpay_payment_id || payment_id;
+
+  const res = await fetch('/api/verify-payment', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       itemId,
       orderId,
-      razorpay_order_id,
-      razorpay_payment_id,
+      order_id: finalOrderId,
+      payment_id: finalPaymentId,
+      razorpay_order_id: finalOrderId,
+      razorpay_payment_id: finalPaymentId,
       razorpay_signature
     })
   });
 
-  const data = await res.json();
+  const data = await safeJsonParse(res);
   if (!res.ok || !data.success) {
     throw new Error(data.error || 'Payment verification failed');
   }
@@ -328,7 +358,7 @@ export const adminVerifyPaymentOnServer = async (itemId, action = 'approve', adm
     body: JSON.stringify({ itemId, action, notes })
   });
 
-  const data = await res.json();
+  const data = await safeJsonParse(res);
   if (!res.ok || !data.success) {
     throw new Error(data.error || 'Admin verification failed');
   }

@@ -1,6 +1,8 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
+import Razorpay from 'razorpay';
 
 // Auto-load .env if present
 try {
@@ -50,12 +52,17 @@ import { handleStoryToTimeline, handleGenerateBackground } from './aiStoryServer
 // Initialize MongoDB in background
 initMongoDB().catch(() => {});
 
-// Secure Storage Path for persistent signing secret
-const DATA_DIR = path.resolve(process.cwd(), 'server_data');
+// Secure Storage Path for persistent signing secret (serverless compatible with os.tmpdir())
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+const DATA_DIR = isServerless ? path.join(os.tmpdir(), 'khat_server_data') : path.resolve(process.cwd(), 'server_data');
 const SECRET_FILE = path.join(DATA_DIR, 'signing_secret.key');
 
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (e) {
+  console.warn('Could not create DATA_DIR:', e.message);
 }
 
 // Generate or load persistent HMAC signing secret
@@ -77,6 +84,22 @@ function getOrCreateSigningSecret() {
 }
 
 const SIGNING_SECRET = getOrCreateSigningSecret();
+
+/**
+ * Razorpay SDK Instance Factory
+ * Lazily initializes using server environment credentials
+ */
+function getRazorpayInstance() {
+  const key_id = (process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID)?.trim();
+  const key_secret = process.env.RAZORPAY_KEY_SECRET?.trim();
+  if (!key_id || !key_secret) {
+    return null;
+  }
+  return new Razorpay({
+    key_id,
+    key_secret
+  });
+}
 
 // Standard official pricing schedule
 export const PRICING_RULES = {
@@ -253,14 +276,72 @@ export async function handleApiRequest(req, res) {
         qrImage: '/nirjari-qr-clean.png', // Clean cropped square QR code
         originalQrImage: '/nirjari-gpay-qr.jpg', // Original full screenshot preserved
         cleanQrImage: '/nirjari-qr-clean.png',
-        razorpayEnabled: false,
-        razorpayKeyId: null
+        razorpayEnabled: Boolean((process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID) && process.env.RAZORPAY_KEY_SECRET),
+        razorpayKeyId: (process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID)?.trim() || null
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // POST /api/create-order
+    // Standard Razorpay Order Creation Endpoint
+    // ------------------------------------------------------------------------
+    if (pathname === '/api/create-order' && method === 'POST') {
+      const body = await readBody();
+      const { amount, currency = 'INR', receipt } = body;
+
+      const numAmount = Number(amount);
+      if (!amount || isNaN(numAmount) || numAmount < 100) {
+        return jsonResponse(400, {
+          success: false,
+          error: 'Amount is required and must be at least 100 paise (₹1)'
+        });
+      }
+
+      const amountInPaise = Math.round(numAmount);
+      const razorpay = getRazorpayInstance();
+      if (!razorpay) {
+        return jsonResponse(500, {
+          success: false,
+          error: 'Razorpay credentials not configured on server'
+        });
+      }
+
+      const receiptId = receipt || body.orderId || ('rcpt_' + Date.now());
+      let rzpOrder;
+      try {
+        rzpOrder = await razorpay.orders.create({
+          amount: amountInPaise,
+          currency: currency || 'INR',
+          receipt: receiptId,
+          notes: {
+            itemId: body.itemId || '',
+            itemType: body.itemType || 'card'
+          }
+        });
+      } catch (rzpErr) {
+        console.error('Razorpay Create Order Error:', rzpErr);
+        const statusCode = rzpErr.statusCode === 401 ? 401 : 500;
+        return jsonResponse(statusCode, {
+          success: false,
+          error: rzpErr.error?.description || rzpErr.message || 'Razorpay order creation failed'
+        });
+      }
+
+      return jsonResponse(200, {
+        success: true,
+        order_id: rzpOrder.id,
+        id: rzpOrder.id,
+        amount: rzpOrder.amount,
+        currency: rzpOrder.currency,
+        receipt: rzpOrder.receipt,
+        orderId: receiptId,
+        razorpayOrder: rzpOrder
       });
     }
 
     // ------------------------------------------------------------------------
     // 2. POST /api/payment/create-order
-    // Creates a separate unique order for each intended share
+    // Creates a separate unique order for each intended share with Razorpay order
     // ------------------------------------------------------------------------
     if (pathname === '/api/payment/create-order' && method === 'POST') {
       const body = await readBody();
@@ -272,9 +353,27 @@ export async function handleApiRequest(req, res) {
 
       const expectedAmount = PRICING_RULES[itemType] || PRICING_RULES.card;
       const orderId = 'khat_ord_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex');
+      const amountInPaise = Math.round(expectedAmount * 100);
+
+      // Attempt creating Razorpay order if gateway keys are configured
+      const razorpay = getRazorpayInstance();
+      let rzpOrder = null;
+      if (razorpay) {
+        try {
+          rzpOrder = await razorpay.orders.create({
+            amount: amountInPaise,
+            currency: 'INR',
+            receipt: orderId,
+            notes: { itemId, itemType }
+          });
+        } catch (rzpErr) {
+          console.warn('Could not initialize Razorpay order (fallback to QR):', rzpErr.message);
+        }
+      }
 
       const newOrder = {
         orderId,
+        razorpayOrderId: rzpOrder ? rzpOrder.id : null,
         itemId,
         itemType,
         amount: expectedAmount,
@@ -294,10 +393,130 @@ export async function handleApiRequest(req, res) {
       return jsonResponse(200, {
         success: true,
         orderId,
+        order_id: rzpOrder ? rzpOrder.id : orderId,
+        id: rzpOrder ? rzpOrder.id : orderId,
         itemId,
         itemType,
         amount: expectedAmount,
-        currency: 'INR'
+        currency: 'INR',
+        razorpayOrder: rzpOrder
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // POST /api/verify-payment & POST /api/payment/verify-razorpay
+    // Verifies payment signature using HMAC-SHA256(order_id + "|" + payment_id, KEY_SECRET)
+    // ------------------------------------------------------------------------
+    if ((pathname === '/api/verify-payment' || pathname === '/api/payment/verify-razorpay') && method === 'POST') {
+      const body = await readBody();
+      const order_id = body.order_id || body.razorpay_order_id;
+      const payment_id = body.payment_id || body.razorpay_payment_id;
+      const signature = body.signature || body.razorpay_signature;
+
+      if (!order_id || !payment_id || !signature) {
+        return jsonResponse(400, {
+          success: false,
+          error: 'Missing required parameters: order_id, payment_id, and razorpay_signature are required.'
+        });
+      }
+
+      const key_secret = process.env.RAZORPAY_KEY_SECRET?.trim();
+      if (!key_secret) {
+        return jsonResponse(500, {
+          success: false,
+          error: 'Razorpay secret key not configured on server'
+        });
+      }
+
+      const expectedSignature = crypto
+        .createHmac('sha256', key_secret)
+        .update(`${order_id}|${payment_id}`)
+        .digest('hex');
+
+      const sigBuffer = Buffer.from(signature, 'utf8');
+      const expBuffer = Buffer.from(expectedSignature, 'utf8');
+
+      const isMatch = sigBuffer.length === expBuffer.length &&
+        crypto.timingSafeEqual(sigBuffer, expBuffer);
+
+      if (!isMatch) {
+        return jsonResponse(400, {
+          success: false,
+          error: 'Invalid payment signature. Payment verification failed.'
+        });
+      }
+
+      let order = null;
+      if (body.orderId) {
+        order = await mongoGetOrder(body.orderId);
+      }
+      if (!order && body.itemId) {
+        order = await mongoGetOrderByItemId(body.itemId);
+      }
+      if (!order && order_id) {
+        order = await mongoGetOrder(order_id);
+      }
+
+      const targetItemId = body.itemId || order?.itemId || ('khat_' + order_id);
+      const itemType = order?.itemType || 'card';
+      const expectedAmount = order?.amount || PRICING_RULES[itemType] || 10;
+
+      const rawToken = 'khat_tok_' + crypto.randomBytes(24).toString('base64url');
+      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+      const signedToken = signItemToken(targetItemId, {
+        amount: expectedAmount,
+        itemType,
+        tokenHash,
+        paymentId: payment_id
+      });
+
+      const paidEntitlement = {
+        itemId: targetItemId,
+        orderId: order?.orderId || order_id,
+        itemType,
+        amount: expectedAmount,
+        utr: payment_id,
+        tokenHash,
+        token: signedToken,
+        status: 'paid',
+        verifiedAt: new Date().toISOString(),
+        verifiedBy: 'razorpay_gateway',
+        notes: `Verified via Razorpay payment ID: ${payment_id}`
+      };
+
+      try {
+        await mongoSavePaidItem(paidEntitlement);
+
+        if (order) {
+          order.status = 'paid';
+          order.approvedAt = new Date().toISOString();
+          order.approvedBy = 'razorpay_gateway';
+          order.utr = payment_id;
+          order.razorpayPaymentId = payment_id;
+          order.razorpaySignature = signature;
+          await mongoSaveOrder(order);
+        }
+
+        await mongoAddAuditLog({
+          action: 'razorpay_verified',
+          actor: 'razorpay_gateway',
+          itemId: targetItemId,
+          orderId: order_id,
+          paymentId: payment_id,
+          amount: expectedAmount
+        });
+      } catch (dbErr) {
+        return jsonResponse(500, { success: false, error: 'Database write error: ' + dbErr.message });
+      }
+
+      return jsonResponse(200, {
+        success: true,
+        status: 'approved',
+        message: 'Payment verified successfully',
+        token: signedToken,
+        order_id,
+        payment_id,
+        itemId: targetItemId
       });
     }
 
@@ -490,14 +709,12 @@ export async function handleApiRequest(req, res) {
 
       if (action === 'approve') {
         // Prevent repeated approval
-        if (order && (order.status === 'paid' || order.status === 'approved')) {
-          const existingPaid = await mongoGetPaidItem(targetItemId);
-          if (existingPaid) {
-            return jsonResponse(400, {
-              success: false,
-              error: 'Order is already approved and paid. Repeat approval rejected.'
-            });
-          }
+        const existingPaid = await mongoGetPaidItem(targetItemId);
+        if (existingPaid || (order && (order.status === 'paid' || order.status === 'approved'))) {
+          return jsonResponse(400, {
+            success: false,
+            error: 'Order is already approved and paid. Repeat approval rejected.'
+          });
         }
 
         const itemType = order?.itemType || 'card';

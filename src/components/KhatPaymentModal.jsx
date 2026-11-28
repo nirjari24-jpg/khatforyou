@@ -213,13 +213,15 @@ export const KhatPaymentModal = ({
       }
 
       // Create order on server
-      const orderRes = await fetch('/api/payment/create-order', {
+      const orderRes = await fetch('/api/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           itemId,
           itemType,
-          title: modalTitle
+          title: modalTitle,
+          amount: amount * 100, // paise
+          currency: 'INR'
         })
       });
 
@@ -228,13 +230,21 @@ export const KhatPaymentModal = ({
         throw new Error(orderData.error || 'Failed to create payment order');
       }
 
+      const rzpOrderId = orderData.order_id || orderData.id || orderData.razorpayOrder?.id;
+      const rzpKey = serverConfig?.razorpayKeyId || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_RAZORPAY_KEY_ID) || 'rzp_test_U5Rg5vIvzOgDRI';
+
       const options = {
-        key: serverConfig?.razorpayKeyId,
+        key: rzpKey,
         amount: amount * 100,
         currency: 'INR',
         name: 'Khat For You (ख़त)',
         description: modalTitle,
-        order_id: orderData.razorpayOrder?.id,
+        order_id: rzpOrderId,
+        modal: {
+          ondismiss: () => {
+            setIsGatewayLoading(false);
+          }
+        },
         handler: async (response) => {
           try {
             // Verify HMAC signature cryptographically on server
@@ -254,6 +264,8 @@ export const KhatPaymentModal = ({
             }
           } catch (err) {
             setGatewayError(err.message || 'Signature verification failed');
+          } finally {
+            setIsGatewayLoading(false);
           }
         },
         theme: {
@@ -264,11 +276,11 @@ export const KhatPaymentModal = ({
       const rzp = new window.Razorpay(options);
       rzp.on('payment.failed', (resp) => {
         setGatewayError(resp.error?.description || 'Payment was cancelled or declined.');
+        setIsGatewayLoading(false);
       });
       rzp.open();
     } catch (err) {
       setGatewayError(err.message || 'Payment gateway encountered an error');
-    } finally {
       setIsGatewayLoading(false);
     }
   };
