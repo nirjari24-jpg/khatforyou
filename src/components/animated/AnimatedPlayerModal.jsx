@@ -819,6 +819,7 @@ export const AnimatedPlayerModal = ({
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
         itemId={letter?.id}
+        cardData={letter}
         itemType="animated"
         title="Unlock & Share Animated Story"
         onSuccess={async () => {

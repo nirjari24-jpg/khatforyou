@@ -9,7 +9,9 @@ import {
   Lock,
   RotateCcw,
   ExternalLink,
-  Download
+  Download,
+  MessageCircle,
+  RefreshCw
 } from 'lucide-react';
 import {
   PAYMENT_CONFIG,
@@ -24,6 +26,7 @@ import {
   createPaymentOrder,
   getItemQrCodeUrl
 } from '../services/paymentService';
+import { createSecureShareLink } from '../services/shareService';
 import { soundEngine } from '../services/audioSynth';
 import { triggerFX } from '../services/fxEngine';
 
@@ -46,6 +49,7 @@ export const KhatPaymentModal = ({
   isOpen = false,
   onClose,
   itemId,
+  cardData = null,
   itemType = 'animated', // 'card' (₹10) | 'letter' (₹15) | 'animated' (₹50)
   title = '',
   onSuccess
@@ -62,6 +66,10 @@ export const KhatPaymentModal = ({
   const [currentStatus, setCurrentStatus] = useState(() => getItemPaymentStatus(itemId));
   const [activeRecord, setActiveRecord] = useState(() => getRecordForItem(itemId));
   const [submitError, setSubmitError] = useState('');
+  const [shareUrl, setShareUrl] = useState('');
+  const [isGeneratingShareLink, setIsGeneratingShareLink] = useState(false);
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
+  const [shareLinkError, setShareLinkError] = useState('');
 
   // Load live server payment configuration
   useEffect(() => {
@@ -93,6 +101,31 @@ export const KhatPaymentModal = ({
     window.addEventListener('khat:payment_updated', handleUpdate);
     return () => window.removeEventListener('khat:payment_updated', handleUpdate);
   }, [itemId, onSuccess]);
+
+  // Generate share link immediately when status is APPROVED
+  const generateShareLink = async () => {
+    if (!itemId) return;
+    setIsGeneratingShareLink(true);
+    setShareLinkError('');
+    try {
+      const target = cardData || { id: itemId, cardType: itemType, title: modalTitle };
+      const res = await createSecureShareLink(target);
+      if (res?.shareUrl) {
+        setShareUrl(res.shareUrl);
+      }
+    } catch (err) {
+      console.warn('Modal share link generation error:', err.message);
+      setShareLinkError(err.message || 'Could not generate link automatically. Please click retry.');
+    } finally {
+      setIsGeneratingShareLink(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen && currentStatus === PAYMENT_STATUS.APPROVED && !shareUrl && !isGeneratingShareLink) {
+      generateShareLink();
+    }
+  }, [isOpen, currentStatus, itemId, shareUrl]);
 
   if (!isOpen) return null;
 
@@ -305,21 +338,91 @@ export const KhatPaymentModal = ({
 
         {currentStatus === PAYMENT_STATUS.APPROVED ? (
           /* ================= 1. APPROVED UNLOCKED STAGE ================= */
-          <div className="py-5 text-center space-y-3 animate-scaleUp">
-            <div className="w-12 h-12 rounded-full bg-[#f0fdf4] border-2 border-emerald-600 text-emerald-600 flex items-center justify-center mx-auto shadow-md">
-              <Check className="w-6 h-6 stroke-[3]" />
+          <div className="py-4 text-center space-y-3 animate-scaleUp">
+            <div className="w-11 h-11 rounded-full bg-[#f0fdf4] border-2 border-emerald-600 text-emerald-600 flex items-center justify-center mx-auto shadow-md">
+              <Check className="w-5 h-5 stroke-[3]" />
             </div>
             <div className="space-y-0.5">
-              <h3 className="text-lg font-bold font-display text-[#4a0717]">
+              <h3 className="text-base font-bold font-display text-[#4a0717]">
                 Payment Verified! 🎉
               </h3>
               <p className="text-[11px] text-[#883144]">
                 Your {typeLabel} is verified and fully unlocked on the server.
               </p>
             </div>
-            <div className="p-2 bg-[#f0fdf4] border border-emerald-200 rounded-xl text-[11px] text-emerald-800 font-medium">
-              Watermarks lifted • Secret share link active
-            </div>
+
+            {/* Live Generated Secret Share Link */}
+            {isGeneratingShareLink ? (
+              <div className="p-3 bg-[#faf4ec] border border-[#ebdcd0] rounded-xl flex items-center justify-center space-x-2 text-xs text-[#9a0002] font-semibold animate-pulse">
+                <Sparkles className="w-4 h-4 animate-spin text-[#9a0002]" />
+                <span>Generating your secret shareable link...</span>
+              </div>
+            ) : shareUrl ? (
+              <div className="space-y-2 text-left bg-[#fff8f9] border border-[#f8c8ce] p-2.5 rounded-2xl">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#9a0002] flex items-center space-x-1">
+                    <Sparkles className="w-3 h-3 text-[#9a0002]" />
+                    <span>Secret Unboxing Link</span>
+                  </span>
+                  <span className="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-1.5 py-0.5 rounded-full">
+                    Active
+                  </span>
+                </div>
+
+                <div className="flex items-center space-x-1.5">
+                  <input
+                    type="text"
+                    readOnly
+                    value={shareUrl}
+                    className="flex-1 px-2.5 py-1.5 bg-white border border-[#ebdcd0] rounded-lg text-[11px] text-[#4a0717] font-mono select-all focus:outline-none focus:border-[#9a0002]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playPop();
+                      navigator.clipboard.writeText(shareUrl);
+                      setCopiedShareLink(true);
+                      setTimeout(() => setCopiedShareLink(false), 2200);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#9a0002] hover:bg-[#b30d1a] text-white text-[11px] font-bold shrink-0 flex items-center space-x-1 shadow-sm transition-all active:scale-95 cursor-pointer"
+                  >
+                    {copiedShareLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedShareLink ? 'Copied!' : 'Copy'}</span>
+                  </button>
+                </div>
+
+                {/* WhatsApp Share Button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playPop();
+                    const text = encodeURIComponent(`I created a sweet unboxing surprise for you! Open your letter here: ${shareUrl}`);
+                    window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+                  }}
+                  className="w-full py-2 px-3 rounded-xl bg-[#e8f7ee] hover:bg-[#d4f0df] border border-[#a3e3ba] text-[#166534] text-xs font-bold flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-sm active:scale-98"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#16a34a]" />
+                  <span>Send via WhatsApp</span>
+                </button>
+              </div>
+            ) : shareLinkError ? (
+              <div className="p-2.5 bg-[#fdeaea] border border-[#f8c8ce] rounded-xl text-center space-y-1.5">
+                <p className="text-[11px] text-[#9a0002] font-medium">{shareLinkError}</p>
+                <button
+                  type="button"
+                  onClick={generateShareLink}
+                  className="px-3 py-1 bg-[#9a0002] text-white rounded-lg text-[11px] font-bold inline-flex items-center space-x-1 cursor-pointer"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>Retry Generating Link</span>
+                </button>
+              </div>
+            ) : (
+              <div className="p-2 bg-[#f0fdf4] border border-emerald-200 rounded-xl text-[11px] text-emerald-800 font-medium">
+                Watermarks lifted • Secret share link active
+              </div>
+            )}
+
             <button
               onClick={onClose}
               className="w-full py-2.5 rounded-full bg-[#9a0002] hover:bg-[#b30d1a] text-white text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"

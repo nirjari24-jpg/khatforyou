@@ -116,15 +116,17 @@ export const ExportModal = ({
         url = res.shareUrl;
         setShareableURL(url);
       } catch (err) {
-        setShowPaymentModal(true);
+        console.error('Failed to generate share link:', err);
         return;
       } finally {
         setIsGeneratingLink(false);
       }
     }
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    if (url) {
+      navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
   };
 
   const handleShareWhatsApp = async () => {
@@ -140,16 +142,18 @@ export const ExportModal = ({
         url = res.shareUrl;
         setShareableURL(url);
       } catch (err) {
-        setShowPaymentModal(true);
+        console.error('Failed to generate share link:', err);
         return;
       } finally {
         setIsGeneratingLink(false);
       }
     }
-    const text = encodeURIComponent(
-      `${card.senderName || 'Someone'} sent you a sweet greeting card!\n\nOpen your sweet letter here: ${url}`
-    );
-    window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+    if (url) {
+      const text = encodeURIComponent(
+        `${card.senderName || 'Someone'} sent you a sweet greeting card!\n\nOpen your sweet letter here: ${url}`
+      );
+      window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+    }
   };
 
   const handleDownloadPNG = async () => {
@@ -378,6 +382,7 @@ export const ExportModal = ({
           isOpen={showPaymentModal}
           onClose={() => setShowPaymentModal(false)}
           itemId={card?.id}
+          cardData={card}
           itemType={itemType}
           title={`Unlock ${card?.cardType === 'letter' ? 'Heartfelt Letter' : '3D Greeting Card'}`}
           onSuccess={() => setPaymentStatus(PAYMENT_STATUS.APPROVED)}

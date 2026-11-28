@@ -2361,6 +2361,7 @@ export const AnimatedEditorView = ({
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
         itemId={letter?.id}
+        cardData={letter}
         itemType="animated"
         onSuccess={async () => {
           try {

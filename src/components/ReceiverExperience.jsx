@@ -427,6 +427,7 @@ export const ReceiverExperience = ({
           isOpen={showPaymentModal}
           onClose={() => setShowPaymentModal(false)}
           itemId={card?.id}
+          cardData={card}
           itemType={card?.cardType === 'letter' ? 'letter' : 'card'}
           title={`Unlock ${card?.cardType === 'letter' ? 'Heartfelt Letter' : '3D Greeting Card'}`}
           onSuccess={() => setPaymentStatus(PAYMENT_STATUS.APPROVED)}

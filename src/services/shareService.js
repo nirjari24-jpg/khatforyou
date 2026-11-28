@@ -1,5 +1,14 @@
 import { normalizeAnimatedLetter, SAMPLE_ANIMATED_LETTERS } from '../types/animatedLetter.js';
 
+// Safe JSON parser helper to prevent "Unexpected token" HTML syntax errors
+async function safeJsonParse(response) {
+  try {
+    return await response.json();
+  } catch {
+    return { success: false, error: `Server returned HTTP ${response.status}` };
+  }
+}
+
 // Encode, decode, and store Khat For You cards & letters
 
 const STORAGE_KEY = 'khat_saved_cards';
@@ -19,7 +28,7 @@ export const createSecureShareLink = async (cardData, verificationToken = null) 
     uploadedAssets: (cardData.uploadedAssets || []).slice(0, 4)
   };
 
-  const token = verificationToken || sessionStorage.getItem(`khat_verified_token_${cardData.id}`);
+  const token = verificationToken || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(`khat_verified_token_${cardData.id}`) : null);
 
   const res = await fetch('/api/share/create-link', {
     method: 'POST',
@@ -31,7 +40,7 @@ export const createSecureShareLink = async (cardData, verificationToken = null) 
     })
   });
 
-  const data = await res.json();
+  const data = await safeJsonParse(res);
   if (!res.ok || !data.success) {
     const errorMsg = data.error || 'Payment required to generate public share link';
     const err = new Error(errorMsg);
@@ -54,7 +63,7 @@ export const fetchSharedCreation = async (shareId) => {
     if (!res.ok) {
       return { success: false, status: res.status, error: 'Unpaid or revoked share link' };
     }
-    const data = await res.json();
+    const data = await safeJsonParse(res);
     if (data.success && data.cardData) {
       const normalized = data.cardData.cardType === 'animated' || data.cardData.scenes
         ? normalizeAnimatedLetter(data.cardData)
@@ -94,7 +103,7 @@ export const fetchServerViewStats = async (itemId) => {
   try {
     const res = await fetch(`/api/share/stats/${encodeURIComponent(itemId)}`);
     if (!res.ok) return { views: getStoredViewCount(itemId) };
-    const data = await res.json();
+    const data = await safeJsonParse(res);
     if (data.success && typeof data.views === 'number') {
       setStoredViewCount(itemId, data.views);
       return data;
@@ -110,7 +119,7 @@ export const verifyItemPaymentOnServer = async (itemId) => {
   if (!itemId) return { paid: false };
   try {
     const res = await fetch(`/api/share/verify-item/${encodeURIComponent(itemId)}`);
-    const data = await res.json();
+    const data = await safeJsonParse(res);
     return { paid: Boolean(data.paid) };
   } catch {
     return { paid: false };

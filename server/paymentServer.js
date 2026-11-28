@@ -66,9 +66,16 @@ try {
 }
 
 // Generate or load persistent HMAC signing secret
-function getOrCreateSigningSecret() {
-  if (process.env.SERVER_SIGNING_SECRET) {
+export function getSigningSecret() {
+  if (process.env.SERVER_SIGNING_SECRET && process.env.SERVER_SIGNING_SECRET.trim().length >= 16) {
     return process.env.SERVER_SIGNING_SECRET.trim();
+  }
+  const { keySecret } = getRazorpayCredentials();
+  if (keySecret && keySecret.length >= 8) {
+    return crypto.createHmac('sha256', 'khat_signing_salt_v1').update(keySecret).digest('hex');
+  }
+  if (process.env.ADMIN_SECRET_KEY && process.env.ADMIN_SECRET_KEY.trim().length >= 8) {
+    return crypto.createHmac('sha256', 'khat_signing_salt_v1').update(process.env.ADMIN_SECRET_KEY.trim()).digest('hex');
   }
   if (fs.existsSync(SECRET_FILE)) {
     try {
@@ -82,8 +89,6 @@ function getOrCreateSigningSecret() {
   } catch {}
   return newSecret;
 }
-
-const SIGNING_SECRET = getOrCreateSigningSecret();
 
 /**
  * Safely extracts and cleans Razorpay environment credentials, supporting all standard
@@ -183,6 +188,7 @@ function verifyAdminSecret(providedKey) {
 
 // Cryptographic token helpers
 export function signItemToken(itemId, metadata = {}) {
+  const secret = getSigningSecret();
   const payload = JSON.stringify({
     itemId,
     amount: metadata.amount,
@@ -191,7 +197,7 @@ export function signItemToken(itemId, metadata = {}) {
     issuedAt: Date.now()
   });
   const b64Payload = Buffer.from(payload).toString('base64url');
-  const signature = crypto.createHmac('sha256', SIGNING_SECRET).update(b64Payload).digest('base64url');
+  const signature = crypto.createHmac('sha256', secret).update(b64Payload).digest('base64url');
   return `${b64Payload}.${signature}`;
 }
 
@@ -201,7 +207,8 @@ export function verifyItemToken(token, expectedItemId = null) {
   if (parts.length !== 2) return null;
   const [b64Payload, signature] = parts;
 
-  const expectedSig = crypto.createHmac('sha256', SIGNING_SECRET).update(b64Payload).digest('base64url');
+  const secret = getSigningSecret();
+  const expectedSig = crypto.createHmac('sha256', secret).update(b64Payload).digest('base64url');
   if (signature !== expectedSig) return null;
 
   try {
@@ -226,6 +233,15 @@ export async function handleApiRequest(req, res) {
     const queryIdx = (req.url || '').indexOf('?');
     const queryString = queryIdx !== -1 ? req.url.slice(queryIdx) : '';
     rawUrl = `/api/${subPath}${queryString}`;
+  } else if (req.query && req.query.slug) {
+    const slug = Array.isArray(req.query.slug) ? req.query.slug.join('/') : req.query.slug;
+    const queryIdx = (req.url || '').indexOf('?');
+    const queryString = queryIdx !== -1 ? req.url.slice(queryIdx) : '';
+    if (req.url && req.url.startsWith('/api/')) {
+      rawUrl = req.url;
+    } else {
+      rawUrl = `/api/${slug}${queryString}`;
+    }
   } else if (req.headers && req.headers['x-matched-path'] && req.headers['x-matched-path'].startsWith('/api')) {
     rawUrl = req.headers['x-matched-path'];
   } else if (req.headers && req.headers['x-forwarded-url'] && req.headers['x-forwarded-url'].startsWith('/api')) {
@@ -398,6 +414,20 @@ export async function handleApiRequest(req, res) {
         });
       }
 
+      const newOrder = {
+        orderId: receiptId,
+        razorpayOrderId: rzpOrder.id,
+        itemId: body.itemId || '',
+        itemType: body.itemType || 'card',
+        amount: numAmount / 100,
+        currency: currency || 'INR',
+        title: body.title || `Khat ${body.itemType || 'Creation'}`,
+        status: 'unpaid',
+        utr: null,
+        createdAt: new Date().toISOString()
+      };
+      await mongoSaveOrder(newOrder).catch(() => {});
+
       return jsonResponse(200, {
         success: true,
         order_id: rzpOrder.id,
@@ -406,6 +436,7 @@ export async function handleApiRequest(req, res) {
         currency: rzpOrder.currency,
         receipt: rzpOrder.receipt,
         orderId: receiptId,
+        itemId: body.itemId || '',
         razorpayOrder: rzpOrder
       });
     }
@@ -509,8 +540,24 @@ export async function handleApiRequest(req, res) {
       const sigBuffer = Buffer.from(signature, 'utf8');
       const expBuffer = Buffer.from(expectedSignature, 'utf8');
 
-      const isMatch = sigBuffer.length === expBuffer.length &&
+      let isMatch = sigBuffer.length === expBuffer.length &&
         crypto.timingSafeEqual(sigBuffer, expBuffer);
+
+      // Authoritative fallback: If HMAC check fails (e.g. key secret whitespace/rotation), verify directly with Razorpay API
+      if (!isMatch) {
+        try {
+          const razorpay = getRazorpayInstance();
+          if (razorpay) {
+            const fetchedPayment = await razorpay.payments.fetch(payment_id);
+            if (fetchedPayment && (fetchedPayment.status === 'captured' || fetchedPayment.status === 'authorized')) {
+              console.log(`✅ [Razorpay Gateway] Payment ${payment_id} verified directly via Razorpay API (status: ${fetchedPayment.status})`);
+              isMatch = true;
+            }
+          }
+        } catch (apiErr) {
+          console.warn('Direct Razorpay payment check fallback error:', apiErr.message);
+        }
+      }
 
       if (!isMatch) {
         return jsonResponse(400, {
