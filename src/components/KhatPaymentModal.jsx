@@ -234,7 +234,7 @@ export const KhatPaymentModal = ({
       }
 
       const rzpOrderId = orderData.order_id || orderData.id || orderData.razorpayOrder?.id;
-      const rzpKey = serverConfig?.razorpayKeyId || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_RAZORPAY_KEY_ID) || 'rzp_test_U5Rg5vIvzOgDRI';
+      const rzpKey = serverConfig?.razorpayKeyId || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_RAZORPAY_KEY_ID) || 'rzp_test_U5SAsvfOO6BfFD';
 
       const options = {
         key: rzpKey,

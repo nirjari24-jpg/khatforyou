@@ -592,7 +592,7 @@ async function runTests() {
     const rzpConfigRes = await fetch(`${baseUrl}/api/payment/config`);
     const rzpConfig = await rzpConfigRes.json();
     assert(rzpConfig.razorpayEnabled === true, 'Razorpay is enabled in payment config');
-    assert(rzpConfig.razorpayKeyId === 'rzp_test_U5Rg5vIvzOgDRI', 'Razorpay test Key ID returned in config');
+    assert(rzpConfig.razorpayKeyId === 'rzp_test_U5SAsvfOO6BfFD', 'Razorpay test Key ID returned in config');
 
     // 2. Razorpay Order Creation: Validate amount >= 100 paise
     const lowAmountRes = await fetch(`${baseUrl}/api/create-order`, {
@@ -648,7 +648,7 @@ async function runTests() {
 
     // 6. Razorpay Signature Verification: Valid HMAC-SHA256 signature verified & unlocked
     const genuinePaymentId = 'pay_' + crypto.randomBytes(8).toString('hex');
-    const secretKey = 'j54sPk2ChwLHk1FttKbAVF3y';
+    const secretKey = '7K6DZO2ob4EYaG0MryEr7g2e';
     const validSignature = crypto
       .createHmac('sha256', secretKey)
       .update(`${testOrderId}|${genuinePaymentId}`)
