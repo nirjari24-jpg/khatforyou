@@ -230,6 +230,34 @@ export async function mongoDeletePaidItem(itemId) {
   return inMemoryStore.paidItems.delete(itemId);
 }
 
+export async function mongoGetPaidItemsByUser({ userId, email }) {
+  checkSimulatedError();
+  const cleanEmail = email ? email.trim().toLowerCase() : null;
+
+  if (db && isConnected) {
+    const query = { $or: [] };
+    if (userId) query.$or.push({ userId });
+    if (cleanEmail) {
+      query.$or.push({ userEmail: cleanEmail });
+      query.$or.push({ payerEmail: cleanEmail });
+    }
+    if (query.$or.length === 0) return [];
+    return await db.collection('khat_paid_items').find(query).toArray();
+  }
+
+  const results = [];
+  for (const item of inMemoryStore.paidItems.values()) {
+    if (
+      (userId && item.userId === userId) ||
+      (cleanEmail && item.userEmail && item.userEmail.toLowerCase() === cleanEmail) ||
+      (cleanEmail && item.payerEmail && item.payerEmail.toLowerCase() === cleanEmail)
+    ) {
+      results.push(item);
+    }
+  }
+  return results;
+}
+
 // ============================================================================
 // 3. SHARES COLLECTION OPERATIONS
 // ============================================================================

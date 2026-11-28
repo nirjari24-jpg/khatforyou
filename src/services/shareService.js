@@ -28,7 +28,9 @@ export const createSecureShareLink = async (cardData, verificationToken = null) 
     uploadedAssets: (cardData.uploadedAssets || []).slice(0, 4)
   };
 
-  const token = verificationToken || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(`khat_verified_token_${cardData.id}`) : null);
+  const token = verificationToken ||
+    (typeof localStorage !== 'undefined' ? localStorage.getItem(`khat_verified_token_${cardData.id}`) : null) ||
+    (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(`khat_verified_token_${cardData.id}`) : null);
 
   const res = await fetch('/api/share/create-link', {
     method: 'POST',

@@ -36,7 +36,8 @@ import { KhatPaymentModal } from './KhatPaymentModal';
 export const ExportModal = ({
   card,
   onClose,
-  onCardSaved
+  onCardSaved,
+  currentUser = null
 }) => {
   const [copied, setCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -385,6 +386,7 @@ export const ExportModal = ({
           cardData={card}
           itemType={itemType}
           title={`Unlock ${card?.cardType === 'letter' ? 'Heartfelt Letter' : '3D Greeting Card'}`}
+          currentUser={currentUser}
           onSuccess={() => setPaymentStatus(PAYMENT_STATUS.APPROVED)}
         />
       )}

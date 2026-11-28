@@ -1,15 +1,18 @@
 // Authentication service for Khat For You
 import { getOrGenerateUserId } from './shareService.js';
+import { syncUserPaidItems } from './paymentService.js';
 
 const AUTH_USER_KEY = 'khat_auth_user';
 const AUTH_USERS_REGISTRY_KEY = 'khat_registered_users';
 
-// Pre-seeded demo creators so testing and default accounts are immediately available
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Pre-seeded creators so default creator accounts are preserved
 const DEFAULT_PRESEEDED_USERS = [
   {
     id: 'KHAT-1001',
     name: 'Nirjari Purohit',
-    email: 'nirjari24@okaxis',
+    email: 'nirjari24@gmail.com',
     username: 'nirjari24',
     password: 'password123',
     registeredAt: '2026-01-01T00:00:00.000Z'
@@ -39,7 +42,7 @@ export const getRegisteredUsers = () => {
     console.error('Failed to get registered users registry', e);
   }
 
-  // Initialize with preseeded demo users
+  // Initialize with preseeded users
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(AUTH_USERS_REGISTRY_KEY, JSON.stringify(DEFAULT_PRESEEDED_USERS));
@@ -80,41 +83,41 @@ export const getCurrentUser = () => {
   };
 };
 
-export const loginUser = ({ emailOrUsername, password }) => {
-  if (!emailOrUsername || !emailOrUsername.trim()) {
-    throw new Error('Please enter your email or username');
+/**
+ * Strict Login:
+ * Old users can ONLY log in. Unregistered users MUST register first.
+ * Email or Google only.
+ */
+export const loginUser = ({ email, emailOrUsername, password }) => {
+  const rawInput = (email || emailOrUsername || '').trim().toLowerCase();
+
+  if (!rawInput) {
+    throw new Error('Please enter your email address');
+  }
+  if (!EMAIL_REGEX.test(rawInput)) {
+    throw new Error('Please enter a valid email address (e.g. name@example.com)');
   }
   if (!password || password.length < 3) {
     throw new Error('Please enter a valid password');
   }
 
-  const cleanInput = emailOrUsername.trim().toLowerCase();
+  const cleanEmail = rawInput;
   const users = getRegisteredUsers();
 
-  // Find user by email or username
-  let user = users.find((u) => {
+  // Find user strictly by email
+  const user = users.find((u) => {
     const userEmail = (u.email || '').toLowerCase();
     const userUsername = (u.username || '').toLowerCase();
-    return userEmail === cleanInput || userUsername === cleanInput;
+    return userEmail === cleanEmail || userUsername === cleanEmail.split('@')[0];
   });
 
-  // Handle demo social logins (Google, Apple) seamlessly
-  if (!user && (cleanInput.includes('@google.com') || cleanInput.includes('@apple.com'))) {
-    const demoName = cleanInput.includes('google') ? 'Google Lover' : 'Apple User';
-    return registerUser({
-      fullName: demoName,
-      emailOrUsername: cleanInput,
-      password: password || 'password123'
-    });
-  }
-
-  // Reject unregistered users
+  // Strict check: Unregistered users cannot log in!
   if (!user) {
-    throw new Error('No account found with this email or username. Please register first.');
+    throw new Error('No account found with this email. Please register first.');
   }
 
-  // Verify password
-  if (user.password && user.password !== password) {
+  // Verify password (unless Google managed)
+  if (user.password && user.password !== 'google_auth_oauth_managed' && user.password !== password) {
     throw new Error('Incorrect password. Please try again.');
   }
 
@@ -122,7 +125,7 @@ export const loginUser = ({ emailOrUsername, password }) => {
     id: user.id,
     name: user.name,
     email: user.email,
-    username: user.username,
+    username: user.username || user.email.split('@')[0],
     isLoggedIn: true,
     loginAt: new Date().toISOString()
   };
@@ -134,12 +137,13 @@ export const loginUser = ({ emailOrUsername, password }) => {
       window.dispatchEvent(new CustomEvent('khat:auth_changed', { detail: userData }));
     }
 
-    // Background sync with server
+    // Sync paid items and backend
+    syncUserPaidItems(userData).catch(() => {});
     fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ emailOrUsername: cleanInput, password })
-    }).catch(() => { });
+      body: JSON.stringify({ email: cleanEmail, password })
+    }).catch(() => {});
   } catch (e) {
     console.error('Failed to save auth state', e);
   }
@@ -147,50 +151,48 @@ export const loginUser = ({ emailOrUsername, password }) => {
   return userData;
 };
 
-export const registerUser = ({ fullName, emailOrUsername, password }) => {
+/**
+ * Strict Registration:
+ * New users MUST register. Existing users are blocked with "already exists".
+ * Email or Google only.
+ */
+export const registerUser = ({ fullName, email, emailOrUsername, password }) => {
   if (!fullName || !fullName.trim()) {
     throw new Error('Please enter your full name');
   }
-  if (!emailOrUsername || !emailOrUsername.trim()) {
-    throw new Error('Please enter an email or username');
+  const rawEmail = (email || emailOrUsername || '').trim().toLowerCase();
+  if (!rawEmail) {
+    throw new Error('Please enter your email address');
+  }
+  if (!EMAIL_REGEX.test(rawEmail)) {
+    throw new Error('Please enter a valid email address (e.g. name@example.com)');
   }
   if (!password || password.length < 4) {
     throw new Error('Password must be at least 4 characters');
   }
 
   const cleanFullName = fullName.trim();
-  const cleanEmail = emailOrUsername.trim().toLowerCase();
+  const cleanEmail = rawEmail;
   const users = getRegisteredUsers();
 
-  // Check if account already exists
+  // Strict check: Block duplicate registration
   const existing = users.find((u) => {
     const userEmail = (u.email || '').toLowerCase();
-    const userUsername = (u.username || '').toLowerCase();
-    return userEmail === cleanEmail || userUsername === cleanEmail.replace(/[^a-z0-9_]/g, '_');
+    return userEmail === cleanEmail;
   });
 
   if (existing) {
-    throw new Error('An account with this email or username already exists. Please log in.');
+    throw new Error('An account with this email already exists. Please log in.');
   }
 
-  // Adopt existing persistent guest user ID or generate permanent new KHAT- ID
-  let userId = null;
-  try {
-    const stored = localStorage.getItem('khat_user_id');
-    if (stored && stored.startsWith('KHAT-') && !users.some((u) => u.id === stored)) {
-      userId = stored;
-    }
-  } catch { }
-
-  if (!userId) {
-    userId = `KHAT-${Math.floor(1000 + Math.random() * 9000)}`;
-  }
+  // Generate permanent new KHAT- ID
+  const userId = `KHAT-${Math.floor(1000 + Math.random() * 9000)}`;
 
   const newRegisteredUser = {
     id: userId,
     name: cleanFullName,
-    email: cleanEmail.includes('@') ? cleanEmail : `${cleanEmail}@khatforyou.com`,
-    username: cleanEmail.replace(/[^a-z0-9_]/g, '_'),
+    email: cleanEmail,
+    username: cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '_'),
     password: password,
     registeredAt: new Date().toISOString()
   };
@@ -214,17 +216,92 @@ export const registerUser = ({ fullName, emailOrUsername, password }) => {
       window.dispatchEvent(new CustomEvent('khat:auth_changed', { detail: userData }));
     }
 
-    // Background sync with server
+    // Sync with server
     fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newRegisteredUser)
-    }).catch(() => { });
+    }).catch(() => {});
   } catch (e) {
     console.error('Failed to register user', e);
   }
 
   return userData;
+};
+
+/**
+ * Strict Google Sign-in / Registration:
+ * Enforces mode: 'login' (old users only) or 'register' (new users only).
+ */
+export const handleGoogleAuth = async ({ email, name, mode = 'login' }) => {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+    throw new Error('Please provide a valid Google email address');
+  }
+
+  const users = getRegisteredUsers();
+  const existing = users.find((u) => (u.email || '').toLowerCase() === cleanEmail);
+
+  if (mode === 'login') {
+    if (!existing) {
+      throw new Error(`No account found with Google email ${cleanEmail}. Please register first.`);
+    }
+    const userData = {
+      id: existing.id,
+      name: existing.name,
+      email: existing.email,
+      username: existing.username,
+      isLoggedIn: true,
+      loginAt: new Date().toISOString()
+    };
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(userData));
+    localStorage.setItem('khat_user_id', userData.id);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('khat:auth_changed', { detail: userData }));
+    }
+    syncUserPaidItems(userData).catch(() => {});
+    fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail, name, mode: 'login' })
+    }).catch(() => {});
+    return userData;
+  } else {
+    // mode === 'register'
+    if (existing) {
+      throw new Error(`An account with Google email ${cleanEmail} already exists. Please log in.`);
+    }
+    const userId = `KHAT-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newRegisteredUser = {
+      id: userId,
+      name: name ? name.trim() : cleanEmail.split('@')[0],
+      email: cleanEmail,
+      username: cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '_'),
+      authProvider: 'google',
+      password: 'google_auth_oauth_managed',
+      registeredAt: new Date().toISOString()
+    };
+    saveRegisteredUsers([...users, newRegisteredUser]);
+    const userData = {
+      id: newRegisteredUser.id,
+      name: newRegisteredUser.name,
+      email: newRegisteredUser.email,
+      username: newRegisteredUser.username,
+      isLoggedIn: true,
+      registeredAt: newRegisteredUser.registeredAt
+    };
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(userData));
+    localStorage.setItem('khat_user_id', userData.id);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('khat:auth_changed', { detail: userData }));
+    }
+    fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail, name, mode: 'register' })
+    }).catch(() => {});
+    return userData;
+  }
 };
 
 export const logoutUser = () => {

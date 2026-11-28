@@ -39,6 +39,7 @@ import {
   mongoRevokeShare,
   mongoIncrementShareView,
   mongoGetShareStatsByItem,
+  mongoGetPaidItemsByUser,
   mongoGetUserByEmailOrUsername,
   mongoGetUserById,
   mongoSaveUser,
@@ -407,7 +408,7 @@ export async function handleApiRequest(req, res) {
         });
       } catch (rzpErr) {
         console.error('Razorpay Create Order Error:', rzpErr);
-        const statusCode = rzpErr.statusCode === 401 ? 401 : 500;
+        const statusCode = (rzpErr.statusCode === 401 || rzpErr.statusCode === 403) ? 401 : 500;
         return jsonResponse(statusCode, {
           success: false,
           error: rzpErr.error?.description || rzpErr.message || 'Razorpay order creation failed'
@@ -418,6 +419,8 @@ export async function handleApiRequest(req, res) {
         orderId: receiptId,
         razorpayOrderId: rzpOrder.id,
         itemId: body.itemId || '',
+        userId: body.userId || null,
+        userEmail: body.userEmail || null,
         itemType: body.itemType || 'card',
         amount: numAmount / 100,
         currency: currency || 'INR',
@@ -593,6 +596,8 @@ export async function handleApiRequest(req, res) {
       const paidEntitlement = {
         itemId: targetItemId,
         orderId: order?.orderId || order_id,
+        userId: body.userId || order?.userId || null,
+        userEmail: body.userEmail || order?.userEmail || null,
         itemType,
         amount: expectedAmount,
         utr: payment_id,
@@ -1101,28 +1106,41 @@ export async function handleApiRequest(req, res) {
     }
 
     // ------------------------------------------------------------------------
-    // 10c. User Authentication Endpoints (Register & Login)
+    // 10c. Strict User Authentication Endpoints (Register, Login, Google)
+    // Strict requirement: Email or Google only. Old users can only login, new must register.
     // ------------------------------------------------------------------------
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (pathname === '/api/auth/register' && method === 'POST') {
       const body = await readBody();
-      const { fullName, emailOrUsername, email, username, password, id } = body;
+      const { fullName, name, email, emailOrUsername, password, id } = body;
       const cleanEmail = (email || emailOrUsername || '').trim().toLowerCase();
-      if (!cleanEmail) {
-        return jsonResponse(400, { success: false, error: 'Email or username is required' });
+      const cleanName = (fullName || name || '').trim();
+
+      if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+        return jsonResponse(400, { success: false, error: 'Please enter a valid email address (e.g. name@example.com)' });
       }
+      if (!cleanName) {
+        return jsonResponse(400, { success: false, error: 'Full name is required' });
+      }
+      if (!password || password.length < 4) {
+        return jsonResponse(400, { success: false, error: 'Password must be at least 4 characters' });
+      }
+
       const existing = await mongoGetUserByEmailOrUsername(cleanEmail);
       if (existing) {
-        return jsonResponse(409, { success: false, error: 'An account with this email or username already exists. Please log in.' });
+        return jsonResponse(409, { success: false, error: 'An account with this email already exists. Please log in.' });
       }
+
       const user = await mongoSaveUser({
         id: id || `KHAT-${Math.floor(1000 + Math.random() * 9000)}`,
-        name: fullName || (cleanEmail.includes('@') ? cleanEmail.split('@')[0] : cleanEmail),
-        email: cleanEmail.includes('@') ? cleanEmail : `${cleanEmail}@khatforyou.com`,
-        username: username || cleanEmail.replace(/[^a-z0-9_]/g, '_'),
-        password: password || 'password123',
+        name: cleanName,
+        email: cleanEmail,
+        username: cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '_'),
+        password: password,
         createdAt: new Date().toISOString()
       });
-      return jsonResponse(200, {
+      return jsonResponse(201, {
         success: true,
         user: { id: user.id, name: user.name, email: user.email, username: user.username }
       });
@@ -1130,18 +1148,102 @@ export async function handleApiRequest(req, res) {
 
     if (pathname === '/api/auth/login' && method === 'POST') {
       const body = await readBody();
-      const { emailOrUsername, password } = body;
-      const clean = (emailOrUsername || '').trim().toLowerCase();
-      const user = await mongoGetUserByEmailOrUsername(clean);
-      if (!user) {
-        return jsonResponse(404, { success: false, error: 'No account found with this email or username. Please register first.' });
+      const { email, emailOrUsername, password } = body;
+      const cleanEmail = (email || emailOrUsername || '').trim().toLowerCase();
+
+      if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+        return jsonResponse(400, { success: false, error: 'Please enter a valid email address (e.g. name@example.com)' });
       }
-      if (user.password && user.password !== password) {
+
+      const user = await mongoGetUserByEmailOrUsername(cleanEmail);
+      if (!user) {
+        return jsonResponse(404, { success: false, error: 'No account found with this email. Please register first.' });
+      }
+      if (user.password && user.password !== 'google_auth_oauth_managed' && user.password !== password) {
         return jsonResponse(401, { success: false, error: 'Incorrect password. Please try again.' });
       }
       return jsonResponse(200, {
         success: true,
         user: { id: user.id, name: user.name, email: user.email, username: user.username }
+      });
+    }
+
+    // Strict Google Authentication endpoint
+    if (pathname === '/api/auth/google' && method === 'POST') {
+      const body = await readBody();
+      const { email, name, mode = 'login' } = body;
+      const cleanEmail = (email || '').trim().toLowerCase();
+
+      if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+        return jsonResponse(400, { success: false, error: 'Valid Google email is required' });
+      }
+
+      const user = await mongoGetUserByEmailOrUsername(cleanEmail);
+
+      if (mode === 'login') {
+        if (!user) {
+          return jsonResponse(404, {
+            success: false,
+            error: `No account found with Google email ${cleanEmail}. Please register first.`
+          });
+        }
+        return jsonResponse(200, {
+          success: true,
+          user: { id: user.id, name: user.name, email: user.email, username: user.username }
+        });
+      } else {
+        // mode === 'register'
+        if (user) {
+          return jsonResponse(409, {
+            success: false,
+            error: `An account with Google email ${cleanEmail} already exists. Please log in.`
+          });
+        }
+        const newUser = await mongoSaveUser({
+          id: `KHAT-${Math.floor(1000 + Math.random() * 9000)}`,
+          name: name ? name.trim() : cleanEmail.split('@')[0],
+          email: cleanEmail,
+          username: cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '_'),
+          authProvider: 'google',
+          password: 'google_auth_oauth_managed',
+          createdAt: new Date().toISOString()
+        });
+        return jsonResponse(201, {
+          success: true,
+          user: { id: newUser.id, name: newUser.name, email: newUser.email, username: newUser.username }
+        });
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 10d. User Paid Items Sync Endpoint
+    // Restores paid creations so user never has to pay twice after reload or login
+    // ------------------------------------------------------------------------
+    if ((pathname === '/api/user/paid-items' || pathname.startsWith('/api/user/paid-items')) && (method === 'GET' || method === 'POST')) {
+      let userId = null;
+      let email = null;
+      if (method === 'POST') {
+        const body = await readBody().catch(() => ({}));
+        userId = body.userId;
+        email = body.email;
+      }
+      if (!userId && !email) {
+        userId = urlObj.searchParams.get('userId');
+        email = urlObj.searchParams.get('email');
+      }
+
+      const paidItems = await mongoGetPaidItemsByUser({ userId, email });
+      return jsonResponse(200, {
+        success: true,
+        paidItems: (paidItems || []).map(p => ({
+          itemId: p.itemId,
+          itemType: p.itemType,
+          amount: p.amount,
+          utr: p.utr,
+          token: p.token,
+          status: p.status,
+          verifiedAt: p.verifiedAt
+        }))
       });
     }
 

@@ -33,6 +33,7 @@ import { LandingPageView } from './components/LandingPageView';
 import { LoginPage } from './components/auth/LoginPage';
 import { RegisterPage } from './components/auth/RegisterPage';
 import { getCurrentUser, logoutUser } from './services/authService';
+import { syncUserPaidItems } from './services/paymentService';
 
 const INITIAL_CARD = {
   id: 'card_cherry_' + Date.now(),
@@ -149,11 +150,22 @@ export default function App() {
   // Sync currentUser when auth changes
   useEffect(() => {
     const handleAuthChange = (e) => {
-      setCurrentUser(e.detail || getCurrentUser());
+      const user = e.detail || getCurrentUser();
+      setCurrentUser(user);
+      if (user && (user.id || user.email)) {
+        syncUserPaidItems(user);
+      }
     };
     window.addEventListener('khat:auth_changed', handleAuthChange);
     return () => window.removeEventListener('khat:auth_changed', handleAuthChange);
   }, []);
+
+  // Sync paid creations on mount and when currentUser changes
+  useEffect(() => {
+    if (currentUser && (currentUser.id || currentUser.email)) {
+      syncUserPaidItems(currentUser);
+    }
+  }, [currentUser]);
 
 
   // Navigation History & Draft Prompt State
@@ -198,6 +210,19 @@ export default function App() {
     setHistoryIndex((prev) => Math.min(prev + 1, 29));
     saveDraft(newCard);
   }, [historyIndex]);
+
+  // Always persist active card and animated letter drafts so item IDs never change unexpectedly on reload
+  useEffect(() => {
+    if (card && card.id) {
+      saveDraft(card);
+    }
+  }, [card]);
+
+  useEffect(() => {
+    if (animatedLetter && animatedLetter.id) {
+      saveAnimatedDraft(animatedLetter);
+    }
+  }, [animatedLetter]);
 
   // Navigate with prompt to save draft if leaving an active editor
   const navigateWithDraftCheck = (action) => {
@@ -699,6 +724,7 @@ export default function App() {
       pages: ['front', 'inside']
     };
     setCard(cardData);
+    saveDraft(cardData);
     setActivePage('front');
     setSelectedElementId(null);
     commitHistory(cardData);
@@ -754,6 +780,7 @@ export default function App() {
       ]
     };
     setCard(letterData);
+    saveDraft(letterData);
     setActivePage('front');
     setSelectedElementId(null);
     commitHistory(letterData);
@@ -965,6 +992,7 @@ export default function App() {
           card={card}
           onClose={() => setShowExportModal(false)}
           onCardSaved={() => setSavedCount(getLocalCollection().length)}
+          currentUser={currentUser}
         />
       )}
 

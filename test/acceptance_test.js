@@ -478,7 +478,7 @@ async function runTests() {
     assert(landingSource.includes('/auth/puppies_left.png'), 'Landing Page features cute puppy mascots');
 
     const loginSource = fs.readFileSync('src/components/auth/LoginPage.jsx', 'utf-8');
-    assert(loginSource.includes('Email or Username') && loginSource.includes('Password'), 'LoginPage has Email and Password inputs');
+    assert((loginSource.includes('Email') || loginSource.includes('email')) && loginSource.includes('Password'), 'LoginPage has Email and Password inputs');
     assert(loginSource.includes('onSwitchToRegister'), 'LoginPage provides switch link to Register');
     assert(loginSource.includes('/auth/puppies_left.png') && loginSource.includes('/auth/puppy_right.png'), 'LoginPage displays cute puppy illustrations from reference');
 
@@ -687,6 +687,164 @@ async function runTests() {
     assert(rzpShareRes.status === 200, 'Razorpay verified item successfully unlocks public share link');
     const rzpShareData = await rzpShareRes.json();
     assert(Boolean(rzpShareData.shareUrl), `Share URL generated: ${rzpShareData.shareUrl}`);
+
+    // ------------------------------------------------------------------------
+    // Criterion 10: Strict Authentication (Email & Google Only, Login vs Register)
+    // ------------------------------------------------------------------------
+    console.log('\n--- Criterion 10: Strict Authentication & User Data Persistence ---');
+
+    const testUserEmail = `testuser_${Date.now()}@example.com`;
+    const testUserName = 'Khat Tester';
+    const testUserPassword = 'securePassword123';
+
+    // 1. Invalid email format rejected
+    const invalidEmailRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: testUserName, email: 'invalid_email_format', password: testUserPassword })
+    });
+    assert(invalidEmailRes.status === 400, 'Invalid email format rejected with 400');
+
+    // 2. Short password rejected
+    const shortPassRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: testUserName, email: testUserEmail, password: '12' })
+    });
+    assert(shortPassRes.status === 400, 'Short password (<4 chars) rejected with 400');
+
+    // 3. Unregistered user attempting to login strictly fails (must register first)
+    const unregLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testUserEmail, password: testUserPassword })
+    });
+    assert(unregLoginRes.status === 404, 'Unregistered user login fails with 404 (Must register first)');
+    const unregLoginData = await unregLoginRes.json();
+    assert(unregLoginData.error.includes('register') || unregLoginData.error.includes('No account'), `Strict message: "${unregLoginData.error}"`);
+
+    // 4. Register new user succeeds
+    const regSuccessRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: testUserName, email: testUserEmail, password: testUserPassword })
+    });
+    assert(regSuccessRes.status === 201, 'New user registration succeeds with 201');
+    const regSuccessData = await regSuccessRes.json();
+    assert(regSuccessData.success === true, 'Registration success: true');
+    const createdUserId = regSuccessData.user?.id || 'KHAT-TEST-1';
+
+    // 5. Existing user attempting to register again strictly fails (must login)
+    const dupRegRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: testUserName, email: testUserEmail, password: testUserPassword })
+    });
+    assert(dupRegRes.status === 409, 'Duplicate user registration strictly fails with 409');
+    const dupRegData = await dupRegRes.json();
+    assert(dupRegData.error.includes('already exists') || dupRegData.error.includes('log in'), `Duplicate message: "${dupRegData.error}"`);
+
+    // 6. Registered user login succeeds with correct password
+    const validLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testUserEmail, password: testUserPassword })
+    });
+    assert(validLoginRes.status === 200, 'Registered user login succeeds with 200');
+
+    // 7. Registered user login fails with wrong password
+    const wrongPassRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testUserEmail, password: 'wrongPassword999' })
+    });
+    assert(wrongPassRes.status === 401, 'Wrong password fails with 401');
+
+    // 8. Strict Google Auth: mode 'login' rejects unregistered
+    const googleNewEmail = `google_${Date.now()}@gmail.com`;
+    const googleLoginUnregRes = await fetch(`${baseUrl}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: googleNewEmail, name: 'Google User', mode: 'login' })
+    });
+    assert(googleLoginUnregRes.status === 404, 'Google login for unregistered email rejected with 404');
+
+    // 9. Strict Google Auth: mode 'register' creates new account
+    const googleRegRes = await fetch(`${baseUrl}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: googleNewEmail, name: 'Google User', mode: 'register' })
+    });
+    assert(googleRegRes.status === 201, 'Google registration for new email succeeds with 201');
+
+    // 10. Strict Google Auth: mode 'register' rejects existing account
+    const googleRegDupRes = await fetch(`${baseUrl}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: googleNewEmail, name: 'Google User', mode: 'register' })
+    });
+    assert(googleRegDupRes.status === 409, 'Google registration for existing email rejected with 409');
+
+    // 11. Strict Google Auth: mode 'login' succeeds for registered account
+    const googleLoginSuccessRes = await fetch(`${baseUrl}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: googleNewEmail, name: 'Google User', mode: 'login' })
+    });
+    assert(googleLoginSuccessRes.status === 200, 'Google login for registered email succeeds with 200');
+
+    // ------------------------------------------------------------------------
+    // Criterion 11: Paid Items Persistence across Reloads (User Entitlements)
+    // ------------------------------------------------------------------------
+    console.log('\n--- Criterion 11: Paid Items Persistence & No Repayment on Reload ---');
+
+    const paidItemIdForUser = 'item_user_reload_' + Date.now();
+    const genuinePaymentId2 = 'pay_' + crypto.randomBytes(8).toString('hex');
+    const validSignature2 = crypto
+      .createHmac('sha256', secretKey)
+      .update(`${testOrderId}|${genuinePaymentId2}`)
+      .digest('hex');
+
+    // Pay for item linked to testUserEmail & createdUserId
+    const userPaymentVerifyRes = await fetch(`${baseUrl}/api/verify-payment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        itemId: paidItemIdForUser,
+        order_id: testOrderId,
+        payment_id: genuinePaymentId2,
+        razorpay_signature: validSignature2,
+        userId: createdUserId,
+        userEmail: testUserEmail
+      })
+    });
+    assert(userPaymentVerifyRes.status === 200, 'User payment verified successfully with 200');
+    const userPaymentData = await userPaymentVerifyRes.json();
+    assert(Boolean(userPaymentData.token), 'Valid entitlement token issued to user');
+
+    // Fetch user paid items by email (used when page reloads or user logs in)
+    const paidItemsByEmailRes = await fetch(`${baseUrl}/api/user/paid-items?email=${encodeURIComponent(testUserEmail)}`);
+    assert(paidItemsByEmailRes.status === 200, 'GET /api/user/paid-items returns 200');
+    const paidItemsData = await paidItemsByEmailRes.json();
+    assert(paidItemsData.success === true, 'User paid-items query success: true');
+    const hasPaidItem = (paidItemsData.paidItems || []).some(p => p.itemId === paidItemIdForUser);
+    assert(hasPaidItem, `Paid item ${paidItemIdForUser} is returned in user paid items list`);
+
+    // Verify restored token allows instant sharing without re-paying
+    const restoredToken = (paidItemsData.paidItems || []).find(p => p.itemId === paidItemIdForUser)?.token || userPaymentData.token;
+    const reloadShareRes = await fetch(`${baseUrl}/api/share/create-link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        itemId: paidItemIdForUser,
+        verificationToken: restoredToken,
+        cardData: {
+          recipientName: 'Nirjari',
+          message: 'Forever remembered without paying again!'
+        }
+      })
+    });
+    assert(reloadShareRes.status === 200, 'Reloaded creation with restored token generates share link without repayment');
   } catch (err) {
     console.error('Test execution error:', err);
     failed++;

@@ -27,6 +27,7 @@ import {
   getItemQrCodeUrl
 } from '../services/paymentService';
 import { createSecureShareLink } from '../services/shareService';
+import { getCurrentUser } from '../services/authService';
 import { soundEngine } from '../services/audioSynth';
 import { triggerFX } from '../services/fxEngine';
 
@@ -52,6 +53,7 @@ export const KhatPaymentModal = ({
   cardData = null,
   itemType = 'animated', // 'card' (₹10) | 'letter' (₹15) | 'animated' (₹50)
   title = '',
+  currentUser = null,
   onSuccess
 }) => {
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -245,6 +247,8 @@ export const KhatPaymentModal = ({
         throw new Error('Razorpay SDK could not be loaded. Please check internet connection.');
       }
 
+      const activeUser = currentUser || getCurrentUser();
+
       // Create order on server
       const orderRes = await fetch('/api/create-order', {
         method: 'POST',
@@ -254,7 +258,9 @@ export const KhatPaymentModal = ({
           itemType,
           title: modalTitle,
           amount: amount * 100, // paise
-          currency: 'INR'
+          currency: 'INR',
+          userId: activeUser?.id,
+          userEmail: activeUser?.email
         })
       });
 
@@ -276,6 +282,10 @@ export const KhatPaymentModal = ({
         name: 'Khat For You (ख़त)',
         description: modalTitle,
         order_id: rzpOrderId,
+        prefill: {
+          name: activeUser?.name || '',
+          email: activeUser?.email || ''
+        },
         modal: {
           ondismiss: () => {
             setIsGatewayLoading(false);
@@ -289,7 +299,9 @@ export const KhatPaymentModal = ({
               orderId: orderData.orderId,
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature
+              razorpay_signature: response.razorpay_signature,
+              userId: activeUser?.id,
+              userEmail: activeUser?.email
             });
 
             if (verifyData.success) {

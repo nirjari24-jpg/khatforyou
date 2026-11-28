@@ -135,6 +135,42 @@ export const Sidebar = ({
       {/* Romantic Aesthetic Bottom Section */}
       <div className="pt-2.5 border-t border-[#881030]/60 text-center space-y-2 relative z-10">
 
+        {/* User Account / Profile Section */}
+        {currentUser && currentUser.isLoggedIn ? (
+          <div className="p-2 rounded-xl bg-white/10 border border-[#f8c8ce]/30 flex items-center justify-between">
+            <div className="flex items-center space-x-2 min-w-0">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#9a0002] to-[#ff758c] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-inner">
+                {(currentUser.name || currentUser.email || 'U').charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0 text-left">
+                <p className="text-[11px] font-bold text-white truncate leading-tight">
+                  {currentUser.name || 'Creator'}
+                </p>
+                <p className="text-[9.5px] text-[#f8c8ce]/80 truncate">
+                  {currentUser.email || currentUser.username}
+                </p>
+              </div>
+            </div>
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="text-[10px] text-[#f8c8ce] hover:text-white hover:underline cursor-pointer px-1 py-0.5"
+                title="Log out"
+              >
+                Logout
+              </button>
+            )}
+          </div>
+        ) : (
+          <button
+            onClick={onOpenLogin}
+            className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#fff5f6] to-[#fdeaea] text-[#6e0d25] font-bold text-xs shadow-md border border-[#f8c8ce]/80 hover:brightness-105 active:scale-98 transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
+          >
+            <span>Sign In / Register</span>
+            <span className="text-[10px]">♥</span>
+          </button>
+        )}
+
         {/* Romantic Pasindida Note Card */}
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-[#450514]/90 via-[#58081c]/80 to-[#3b0411]/90 border border-[#f8c8ce]/35 shadow-md relative overflow-hidden group">
           <div className="absolute top-1 right-1.5 text-[11px] opacity-60 pointer-events-none">

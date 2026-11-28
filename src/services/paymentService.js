@@ -161,17 +161,22 @@ export const createPaymentOrder = async (itemId, itemType = 'card', title = '', 
 
 /**
  * Query server for verified payment status of an item.
- * Caches cryptographically signed tokens in sessionStorage upon approval.
+ * Caches cryptographically signed tokens in localStorage & sessionStorage upon approval.
  */
 export const fetchServerPaymentStatus = async (itemId) => {
   if (!itemId) return PAYMENT_STATUS.UNPAID;
   try {
     const res = await fetch(`/api/payment/status/${encodeURIComponent(itemId)}`);
-    if (!res.ok) return PAYMENT_STATUS.UNPAID;
-    const data = await res.json();
+    if (!res.ok) return getItemPaymentStatus(itemId);
+    const data = await safeJsonParse(res);
     if (data.status === 'approved' && data.token) {
-      sessionStorage.setItem(`khat_verified_token_${itemId}`, data.token);
-      dispatchPaymentUpdateEvent({ itemId, status: PAYMENT_STATUS.APPROVED });
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(`khat_verified_token_${itemId}`, data.token);
+      }
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(`khat_verified_token_${itemId}`, data.token);
+      }
+      dispatchPaymentUpdateEvent({ itemId, status: PAYMENT_STATUS.APPROVED, token: data.token });
       return PAYMENT_STATUS.APPROVED;
     }
     if (data.status === 'pending') {
@@ -180,7 +185,7 @@ export const fetchServerPaymentStatus = async (itemId) => {
     if (data.status === 'rejected') {
       return PAYMENT_STATUS.REJECTED;
     }
-    return PAYMENT_STATUS.UNPAID;
+    return getItemPaymentStatus(itemId);
   } catch {
     return getItemPaymentStatus(itemId);
   }
@@ -188,15 +193,19 @@ export const fetchServerPaymentStatus = async (itemId) => {
 
 /**
  * Get payment verification status for an item.
- * Strictly verifies against signed server session token. Never trusts unverified client flags.
+ * Strictly verifies against signed server token. Checks persistent localStorage first so status survives page reloads!
  */
 export const getItemPaymentStatus = (itemId) => {
   if (!itemId) return PAYMENT_STATUS.UNPAID;
 
-  // 1. Check for cryptographically signed server token in session
-  const verifiedToken = typeof sessionStorage !== 'undefined'
-    ? sessionStorage.getItem(`khat_verified_token_${itemId}`)
-    : null;
+  // 1. Check for cryptographically signed server token in persistent localStorage first, then sessionStorage
+  let verifiedToken = null;
+  if (typeof localStorage !== 'undefined') {
+    verifiedToken = localStorage.getItem(`khat_verified_token_${itemId}`);
+  }
+  if (!verifiedToken && typeof sessionStorage !== 'undefined') {
+    verifiedToken = sessionStorage.getItem(`khat_verified_token_${itemId}`);
+  }
   if (verifiedToken) return PAYMENT_STATUS.APPROVED;
 
   // 2. Check transaction records list for pending status
@@ -216,9 +225,13 @@ export const getItemPaymentStatus = (itemId) => {
  */
 export const isItemPaid = (itemId) => {
   if (!itemId) return false;
-  const token = typeof sessionStorage !== 'undefined'
-    ? sessionStorage.getItem(`khat_verified_token_${itemId}`)
-    : null;
+  let token = null;
+  if (typeof localStorage !== 'undefined') {
+    token = localStorage.getItem(`khat_verified_token_${itemId}`);
+  }
+  if (!token && typeof sessionStorage !== 'undefined') {
+    token = sessionStorage.getItem(`khat_verified_token_${itemId}`);
+  }
   if (token) return true;
   return getItemPaymentStatus(itemId) === PAYMENT_STATUS.APPROVED;
 };
@@ -313,7 +326,9 @@ export const verifyRazorpayPayment = async ({
   payment_id,
   razorpay_order_id,
   razorpay_payment_id,
-  razorpay_signature
+  razorpay_signature,
+  userId,
+  userEmail
 }) => {
   const finalOrderId = razorpay_order_id || order_id;
   const finalPaymentId = razorpay_payment_id || payment_id;
@@ -328,7 +343,9 @@ export const verifyRazorpayPayment = async ({
       payment_id: finalPaymentId,
       razorpay_order_id: finalOrderId,
       razorpay_payment_id: finalPaymentId,
-      razorpay_signature
+      razorpay_signature,
+      userId,
+      userEmail
     })
   });
 
@@ -338,11 +355,51 @@ export const verifyRazorpayPayment = async ({
   }
 
   if (data.token) {
-    sessionStorage.setItem(`khat_verified_token_${itemId}`, data.token);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(`khat_verified_token_${itemId}`, data.token);
+    }
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(`khat_verified_token_${itemId}`, data.token);
+    }
   }
 
   dispatchPaymentUpdateEvent({ itemId, status: PAYMENT_STATUS.APPROVED, token: data.token });
   return data;
+};
+
+/**
+ * Synchronize all paid creations owned by a user from the database.
+ * Ensures that if a user paid and reloads or logs in, their creations stay permanently unlocked.
+ */
+export const syncUserPaidItems = async (user) => {
+  if (!user || (!user.id && !user.email)) return [];
+  try {
+    const params = new URLSearchParams();
+    if (user.id) params.set('userId', user.id);
+    if (user.email) params.set('email', user.email);
+
+    const res = await fetch(`/api/user/paid-items?${params.toString()}`);
+    if (!res.ok) return [];
+    const data = await safeJsonParse(res);
+    if (data.success && Array.isArray(data.paidItems)) {
+      data.paidItems.forEach((p) => {
+        if (p.itemId && p.token) {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(`khat_verified_token_${p.itemId}`, p.token);
+          }
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(`khat_verified_token_${p.itemId}`, p.token);
+          }
+          dispatchPaymentUpdateEvent({ itemId: p.itemId, status: PAYMENT_STATUS.APPROVED, token: p.token });
+        }
+      });
+      return data.paidItems;
+    }
+    return [];
+  } catch (err) {
+    console.warn('Could not sync user paid items from server:', err.message);
+    return [];
+  }
 };
 
 /**
