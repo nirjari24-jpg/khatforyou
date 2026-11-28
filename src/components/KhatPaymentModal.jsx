@@ -386,54 +386,53 @@ export const KhatPaymentModal = ({
             </div>
           </div>
         ) : (
-          /* ================= 3. COMPACT INITIAL UPI PAYMENT FLOW ================= */
-          <div className="space-y-2.5 pt-0.5">
+          /* ================= 3. CLEAN DIRECT UPI & GATEWAY PAYMENT FLOW ================= */
+          <div className="space-y-3 pt-0.5">
             {/* Header Badge & Title */}
             <div className="text-center space-y-0.5">
               <div className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#fdeaea] border border-[#f8c8ce] text-[#9a0002] text-[10.5px] font-bold shadow-2xs">
                 <Sparkles className="w-3 h-3" />
-                <span>₹{amount} Only • Verified UPI</span>
+                <span>₹{amount} Only • Instant Unlock</span>
               </div>
               <h3 className="text-base font-bold font-display text-[#4a0717] line-clamp-1">
                 {modalTitle}
               </h3>
             </div>
 
-            {/* Gateway Button (If Razorpay is enabled on server) */}
-            {serverConfig?.razorpayEnabled && (
-              <div className="space-y-1">
-                <button
-                  type="button"
-                  onClick={handlePayViaGateway}
-                  disabled={isGatewayLoading}
-                  className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md shadow-emerald-700/20 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
-                >
-                  {isGatewayLoading ? (
-                    <span className="animate-spin text-xs">⏳ Loading Gateway...</span>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
-                      <span>⚡ Pay via UPI Gateway (Instant Unlock)</span>
-                    </>
-                  )}
-                </button>
-                {gatewayError && (
-                  <p className="text-[10px] text-red-600 font-bold text-center">{gatewayError}</p>
+            {/* Main Action: ⚡ Pay via UPI Gateway (Connected to Razorpay) */}
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={handlePayViaGateway}
+                disabled={isGatewayLoading}
+                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 shadow-lg shadow-emerald-700/25 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+              >
+                {isGatewayLoading ? (
+                  <>
+                    <span className="animate-spin text-sm">⏳</span>
+                    <span>Opening UPI Gateway...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4 text-emerald-200" />
+                    <span>⚡ Pay via UPI Gateway (Instant Unlock)</span>
+                  </>
                 )}
-                <div className="flex items-center justify-center space-x-2 my-1 text-[10px] text-[#883144]">
-                  <span className="h-[1px] bg-[#ebdcd0] flex-1" />
-                  <span>OR PAY VIA DIRECT UPI QR</span>
-                  <span className="h-[1px] bg-[#ebdcd0] flex-1" />
-                </div>
-              </div>
-            )}
+              </button>
+              {gatewayError && (
+                <p className="text-[10.5px] text-red-600 font-bold text-center mt-1">{gatewayError}</p>
+              )}
+            </div>
 
-            {/* Fixed-Amount Google Pay QR Code Display (Clean 1:1 Aspect Ratio) */}
+            {/* Divider */}
+            <div className="flex items-center justify-center space-x-2 my-1 text-[10px] font-bold text-[#883144]">
+              <span className="h-[1px] bg-[#ebdcd0] flex-1" />
+              <span>OR SCAN QR TO PAY</span>
+              <span className="h-[1px] bg-[#ebdcd0] flex-1" />
+            </div>
+
+            {/* Direct Google Pay QR Code Display (Clean 1:1 Aspect Ratio) */}
             <div className="bg-[#fffdf9] p-3 rounded-2xl border border-[#f8c8ce] flex flex-col items-center justify-center space-y-2 shadow-2xs">
-              <div className="flex items-center space-x-1.5 text-[10px] font-bold text-[#9a0002] bg-[#fdeaea] px-2.5 py-0.5 rounded-full border border-[#f8c8ce]">
-                <Sparkles className="w-3 h-3 text-[#9a0002]" />
-                <span>Fixed Amount: ₹{amount} Pre-filled on QR</span>
-              </div>
               <div
                 onClick={() => setShowFullQrPreview(true)}
                 className="w-[185px] h-[185px] sm:w-[195px] sm:h-[195px] bg-white rounded-2xl border-2 border-[#f8c8ce] p-1.5 flex items-center justify-center relative cursor-pointer group overflow-hidden shadow-sm"
@@ -475,82 +474,10 @@ export const KhatPaymentModal = ({
               </p>
             </div>
 
-            {/* Verified Receiver Details Card (Extracted directly from QR) */}
-            <div className="p-2 px-2.5 rounded-xl bg-[#faf4ec] border border-[#ebdcd0] text-xs space-y-1 text-left">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-[#883144] uppercase tracking-wide">Receiver:</span>
-                <span className="font-bold text-[11px] text-[#4a0717]">{payeeName}</span>
-              </div>
-              <div className="flex items-center justify-between border-t border-[#ebdcd0]/70 pt-1">
-                <div className="flex items-center space-x-1.5">
-                  <span className="text-[10px] font-bold text-[#883144] uppercase tracking-wide">UPI ID:</span>
-                  <span className="font-mono font-bold text-[11px] text-[#4a0717] select-all">{upiId}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyUpiId}
-                  className="flex items-center space-x-1 px-2 py-0.5 rounded-md bg-[#fffdf9] hover:bg-[#fdeaea] border border-[#ebdcd0] text-[10px] font-bold text-[#9a0002] transition-colors cursor-pointer active:scale-95"
-                >
-                  {copiedUpi ? <Check className="w-3 h-3 text-green-600" /> : <Copy className="w-3 h-3" />}
-                  <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Step 2: UPI Account Name & Submit Verification */}
-            <div className="space-y-1.5 pt-1 border-t border-[#ebdcd0]">
-              <div className="space-y-1 text-left">
-                <label className="text-[10.5px] font-bold text-[#4a0717] block flex items-center justify-between">
-                  <span>Enter Your UPI Name:</span>
-                  <span className="text-[9px] text-[#883144] font-normal">Account Holder Name</span>
-                </label>
-                <input
-                  type="text"
-                  maxLength={40}
-                  value={payerUpiName}
-                  onChange={(e) => setPayerUpiName(e.target.value)}
-                  placeholder="e.g. Rahul Sharma or Priya Patel"
-                  className="w-full text-xs font-semibold px-3 py-2 rounded-xl bg-[#faf4ec] border border-[#ebdcd0] focus:border-[#9a0002] focus:bg-white focus:outline-none text-[#4a0717]"
-                />
-                <p className="text-[9px] text-[#883144]">
-                  Enter the name on the UPI account used for payment so we can match it against verification.
-                </p>
-              </div>
-
-              {submitError && (
-                <div className="p-1.5 rounded-lg bg-red-50 border border-red-200 text-[10px] font-bold text-red-700 text-center">
-                  {submitError}
-                </div>
-              )}
-
-              {/* Submit Verification Button */}
-              <button
-                type="button"
-                onClick={handleSubmitVerification}
-                disabled={isSubmitting || payerUpiName.trim().length < 3}
-                className="w-full py-2.5 px-3 rounded-full bg-gradient-to-r from-[#9a0002] to-[#c81e3b] hover:from-[#b30d1a] hover:to-[#e11d48] text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md shadow-[#9a0002]/20 transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="animate-spin text-sm">⏳</span>
-                    <span>Submitting Name for Verification...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-3.5 h-3.5 text-pink-200" />
-                    <span>Submit UPI Name for Verification</span>
-                  </>
-                )}
-              </button>
-              <p className="text-[9px] text-center text-[#883144]">
-                Creation unlocks automatically once payment is verified.
-              </p>
-            </div>
-
             {/* Safe & Secure Disclaimer */}
             <div className="flex items-center justify-center space-x-1 text-[9.5px] text-[#883144] pt-0.5">
-              <ShieldCheck className="w-3 h-3 text-green-700" />
-              <span>Direct NPCI Verified UPI • Verified Unlock</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-green-700" />
+              <span>100% Safe & Secure UPI Checkout • Instant Unlock</span>
             </div>
           </div>
         )}
