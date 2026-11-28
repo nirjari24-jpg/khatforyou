@@ -19,7 +19,7 @@ try {
       }
     }
   }
-} catch {}
+} catch { }
 
 import {
   initMongoDB,
@@ -49,7 +49,7 @@ import { getVerifiedReceiverFromImage } from './qrScanner.js';
 import { handleStoryToTimeline, handleGenerateBackground } from './aiStoryServer.js';
 
 // Initialize MongoDB in background
-initMongoDB().catch(() => {});
+initMongoDB().catch(() => { });
 
 // Secure Storage Path for persistent signing secret (serverless compatible with os.tmpdir())
 const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
@@ -80,12 +80,12 @@ export function getSigningSecret() {
     try {
       const saved = fs.readFileSync(SECRET_FILE, 'utf8').trim();
       if (saved.length >= 32) return saved;
-    } catch {}
+    } catch { }
   }
   const newSecret = crypto.randomBytes(32).toString('hex');
   try {
     fs.writeFileSync(SECRET_FILE, newSecret, 'utf8');
-  } catch {}
+  } catch { }
   return newSecret;
 }
 
@@ -427,7 +427,7 @@ export async function handleApiRequest(req, res) {
         utr: null,
         createdAt: new Date().toISOString()
       };
-      await mongoSaveOrder(newOrder).catch(() => {});
+      await mongoSaveOrder(newOrder).catch(() => { });
 
       return jsonResponse(200, {
         success: true,
