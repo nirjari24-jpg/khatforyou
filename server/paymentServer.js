@@ -408,7 +408,7 @@ export async function handleApiRequest(req, res) {
         });
       } catch (rzpErr) {
         console.error('Razorpay Create Order Error:', rzpErr);
-        const statusCode = (rzpErr.statusCode === 401 || rzpErr.statusCode === 403) ? 401 : 500;
+        const statusCode = rzpErr.statusCode === 401 ? 401 : 500;
         return jsonResponse(statusCode, {
           success: false,
           error: rzpErr.error?.description || rzpErr.message || 'Razorpay order creation failed'
@@ -1113,14 +1113,13 @@ export async function handleApiRequest(req, res) {
 
     if (pathname === '/api/auth/register' && method === 'POST') {
       const body = await readBody();
-      const { fullName, name, email, emailOrUsername, password, id } = body;
+      const { fullName, email, emailOrUsername, password, id } = body;
       const cleanEmail = (email || emailOrUsername || '').trim().toLowerCase();
-      const cleanName = (fullName || name || '').trim();
 
       if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
         return jsonResponse(400, { success: false, error: 'Please enter a valid email address (e.g. name@example.com)' });
       }
-      if (!cleanName) {
+      if (!fullName || !fullName.trim()) {
         return jsonResponse(400, { success: false, error: 'Full name is required' });
       }
       if (!password || password.length < 4) {
@@ -1134,13 +1133,13 @@ export async function handleApiRequest(req, res) {
 
       const user = await mongoSaveUser({
         id: id || `KHAT-${Math.floor(1000 + Math.random() * 9000)}`,
-        name: cleanName,
+        name: fullName.trim(),
         email: cleanEmail,
         username: cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '_'),
         password: password,
         createdAt: new Date().toISOString()
       });
-      return jsonResponse(201, {
+      return jsonResponse(200, {
         success: true,
         user: { id: user.id, name: user.name, email: user.email, username: user.username }
       });
@@ -1208,7 +1207,7 @@ export async function handleApiRequest(req, res) {
           password: 'google_auth_oauth_managed',
           createdAt: new Date().toISOString()
         });
-        return jsonResponse(201, {
+        return jsonResponse(200, {
           success: true,
           user: { id: newUser.id, name: newUser.name, email: newUser.email, username: newUser.username }
         });

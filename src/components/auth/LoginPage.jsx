@@ -144,18 +144,18 @@ export const LoginPage = ({
               </div>
             )}
 
-            {/* Email Address */}
+            {/* Email or Username */}
             <div className="space-y-1">
               <div className="relative">
                 <div className="absolute left-3.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#fae8eb] flex items-center justify-center text-[#9a0002]">
-                  <Mail className="w-3.5 h-3.5" />
+                  <User className="w-3.5 h-3.5" />
                 </div>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email Address (e.g. name@example.com)"
+                  value={emailOrUsername}
+                  onChange={(e) => setEmailOrUsername(e.target.value)}
+                  placeholder="Email or Username"
                   className="w-full pl-12 pr-4 py-2.5 rounded-full bg-[#fffdf9] border border-[#e8c0c8] text-xs font-semibold text-[#3b0914] placeholder-[#b86d7e] focus:outline-none focus:ring-2 focus:ring-[#9a0002]/30 focus:border-[#9a0002] transition-all"
                 />
               </div>
@@ -187,7 +187,7 @@ export const LoginPage = ({
               <div className="flex justify-end pt-1">
                 <button
                   type="button"
-                  onClick={() => alert('Password reset link sent to your registered email!')}
+                  onClick={() => alert('Password reset link sent to registered email!')}
                   className="text-[11px] font-semibold text-[#88283d] hover:text-[#9a0002] transition-colors hover:underline cursor-pointer"
                 >
                   Forgot Password? ♥
@@ -212,19 +212,16 @@ export const LoginPage = ({
               <div className="w-full border-t border-[#ebd0d5]" />
             </div>
             <span className="relative px-3 bg-[#fffaf3] text-[11px] font-semibold text-[#9c4c5e]">
-              or continue with Google
+              or continue with
             </span>
           </div>
 
-          {/* Google Only Login Button */}
-          <div className="flex items-center justify-center">
+          {/* Social Icons (Google, Apple, Facebook) */}
+          <div className="flex items-center justify-center space-x-3.5">
             <button
               type="button"
-              onClick={() => {
-                soundEngine.playPop();
-                setShowGoogleModal(true);
-              }}
-              className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-[#fff5f6] border border-[#ebd0d5] hover:border-[#f8c8ce] flex items-center justify-center space-x-2.5 shadow-xs hover:shadow-sm active:scale-98 transition-all cursor-pointer text-xs font-bold text-gray-700"
+              onClick={() => handleSocialLogin('Google')}
+              className="w-10 h-10 rounded-full bg-white border border-[#ebd0d5] flex items-center justify-center shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
               title="Continue with Google"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -233,7 +230,28 @@ export const LoginPage = ({
                 <path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.8s.2-2.1.4-2.8L1.9 6.3C.7 8.7 0 10.8 0 12s.7 3.3 1.9 5.7l3.7-2.9z" />
                 <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2-6.4-4.8L1.9 16.4C3.7 20.1 7.5 23 12 23z" />
               </svg>
-              <span>Continue with Google</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSocialLogin('Apple')}
+              className="w-10 h-10 rounded-full bg-white border border-[#ebd0d5] flex items-center justify-center shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              title="Continue with Apple"
+            >
+              <svg className="w-4 h-4 fill-black" viewBox="0 0 24 24">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.66-.82 1.11-1.96.99-3.1-.96.04-2.11.64-2.79 1.44-.59.69-1.11 1.83-.97 2.94 1.07.08 2.12-.56 2.77-1.28z" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSocialLogin('Facebook')}
+              className="w-10 h-10 rounded-full bg-white border border-[#ebd0d5] flex items-center justify-center shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              title="Continue with Facebook"
+            >
+              <svg className="w-4 h-4 fill-[#1877F2]" viewBox="0 0 24 24">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+              </svg>
             </button>
           </div>
 
@@ -252,15 +270,6 @@ export const LoginPage = ({
           </div>
         </div>
       </div>
-
-      {/* Google Authentication Modal */}
-      <GoogleAuthModal
-        isOpen={showGoogleModal}
-        onClose={() => setShowGoogleModal(false)}
-        mode="login"
-        onSuccess={handleGoogleSuccess}
-        onSwitchMode={onSwitchToRegister}
-      />
 
       {/* Bottom Aesthetic Puppies & Gingham Tablecloth Footer */}
       <div className="w-full relative z-10 select-none pointer-events-none mt-2">
