@@ -227,7 +227,10 @@ export const KhatPaymentModal = ({
 
       const orderData = await orderRes.json();
       if (!orderRes.ok || !orderData.success) {
-        throw new Error(orderData.error || 'Failed to create payment order');
+        const detail = orderData.diagnostics?.missingVariables
+          ? `${orderData.error}: Missing ${orderData.diagnostics.missingVariables.join(', ')} in Vercel`
+          : (orderData.error || 'Failed to create payment order');
+        throw new Error(detail);
       }
 
       const rzpOrderId = orderData.order_id || orderData.id || orderData.razorpayOrder?.id;

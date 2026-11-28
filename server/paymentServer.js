@@ -86,18 +86,62 @@ function getOrCreateSigningSecret() {
 const SIGNING_SECRET = getOrCreateSigningSecret();
 
 /**
+ * Safely extracts and cleans Razorpay environment credentials, supporting all standard
+ * variable naming variations and stripping any inadvertent surrounding quotes or whitespace.
+ */
+export function getRazorpayCredentials() {
+  const sanitize = (val) => {
+    if (!val || typeof val !== 'string') return '';
+    return val.trim().replace(/^["']|["']$/g, '').trim();
+  };
+
+  const keyId = sanitize(
+    process.env.RAZORPAY_KEY_ID ||
+    process.env.VITE_RAZORPAY_KEY_ID ||
+    process.env.RAZORPAY_KEY ||
+    process.env.RAZORPAY_API_KEY ||
+    process.env.RZP_KEY_ID ||
+    process.env.RZP_KEY ||
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
+  );
+
+  const keySecret = sanitize(
+    process.env.RAZORPAY_KEY_SECRET ||
+    process.env.RAZORPAY_SECRET ||
+    process.env.RAZORPAY_API_SECRET ||
+    process.env.VITE_RAZORPAY_KEY_SECRET ||
+    process.env.VITE_RAZORPAY_SECRET ||
+    process.env.RZP_KEY_SECRET ||
+    process.env.RZP_SECRET
+  );
+
+  return { keyId, keySecret };
+}
+
+/**
  * Razorpay SDK Instance Factory
- * Lazily initializes using server environment credentials
+ * Lazily initializes using server environment credentials with safe diagnostics
  */
 function getRazorpayInstance() {
-  const key_id = (process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID)?.trim();
-  const key_secret = process.env.RAZORPAY_KEY_SECRET?.trim();
-  if (!key_id || !key_secret) {
+  const { keyId, keySecret } = getRazorpayCredentials();
+
+  // Safe diagnostic log (NEVER logs secret values or sensitive data)
+  console.log('💳 [Razorpay Serverless Diagnostic]:', {
+    timestamp: new Date().toISOString(),
+    hasKeyId: Boolean(keyId),
+    keyIdLength: keyId ? keyId.length : 0,
+    keyIdPrefix: keyId ? keyId.slice(0, 8) + '...' : 'MISSING',
+    hasKeySecret: Boolean(keySecret),
+    keySecretLength: keySecret ? keySecret.length : 0,
+    environment: process.env.VERCEL_ENV || process.env.NODE_ENV || (process.env.VERCEL ? 'vercel' : 'local')
+  });
+
+  if (!keyId || !keySecret) {
     return null;
   }
   return new Razorpay({
-    key_id,
-    key_secret
+    key_id: keyId,
+    key_secret: keySecret
   });
 }
 
@@ -238,11 +282,18 @@ export async function handleApiRequest(req, res) {
     }
 
     if (pathname === '/api/health' && method === 'GET') {
+      const { keyId, keySecret } = getRazorpayCredentials();
       return jsonResponse(200, {
         status: 'ok',
         service: 'Khat For You',
         timestamp: new Date().toISOString(),
-        uptime: process.uptime()
+        uptime: process.uptime(),
+        razorpay: {
+          configured: Boolean(keyId && keySecret),
+          hasKeyId: Boolean(keyId),
+          hasKeySecret: Boolean(keySecret),
+          keyIdPrefix: keyId ? keyId.slice(0, 8) + '...' : null
+        }
       });
     }
 
@@ -252,6 +303,7 @@ export async function handleApiRequest(req, res) {
     // ------------------------------------------------------------------------
     if (pathname === '/api/payment/config' && method === 'GET') {
       const qrData = getVerifiedReceiverFromImage();
+      const { keyId, keySecret } = getRazorpayCredentials();
 
       const upiId = process.env.VITE_UPI_ID
         ? process.env.VITE_UPI_ID.trim()
@@ -276,8 +328,14 @@ export async function handleApiRequest(req, res) {
         qrImage: '/nirjari-qr-clean.png', // Clean cropped square QR code
         originalQrImage: '/nirjari-gpay-qr.jpg', // Original full screenshot preserved
         cleanQrImage: '/nirjari-qr-clean.png',
-        razorpayEnabled: Boolean((process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID) && process.env.RAZORPAY_KEY_SECRET),
-        razorpayKeyId: (process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID)?.trim() || null
+        razorpayEnabled: Boolean(keyId && keySecret),
+        razorpayKeyId: keyId || null,
+        diagnostics: {
+          hasKeyId: Boolean(keyId),
+          hasKeySecret: Boolean(keySecret),
+          keyIdPrefix: keyId ? keyId.slice(0, 8) + '...' : null,
+          environment: process.env.VERCEL_ENV || process.env.NODE_ENV || (process.env.VERCEL ? 'vercel' : 'local')
+        }
       });
     }
 
@@ -300,9 +358,22 @@ export async function handleApiRequest(req, res) {
       const amountInPaise = Math.round(numAmount);
       const razorpay = getRazorpayInstance();
       if (!razorpay) {
+        const { keyId, keySecret } = getRazorpayCredentials();
+        const missing = [];
+        if (!keyId) missing.push('RAZORPAY_KEY_ID');
+        if (!keySecret) missing.push('RAZORPAY_KEY_SECRET');
+
+        console.error(`🚨 [Razorpay Serverless Error]: Missing credentials on server: ${missing.join(', ')}`);
+
         return jsonResponse(500, {
           success: false,
-          error: 'Razorpay credentials not configured on server'
+          error: 'Razorpay credentials not configured on server',
+          diagnostics: {
+            hasKeyId: Boolean(keyId),
+            hasKeySecret: Boolean(keySecret),
+            missingVariables: missing,
+            hint: 'Ensure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are added in Vercel Project Settings > Environment Variables for the Production environment and redeploy.'
+          }
         });
       }
 
@@ -420,13 +491,15 @@ export async function handleApiRequest(req, res) {
         });
       }
 
-      const key_secret = process.env.RAZORPAY_KEY_SECRET?.trim();
-      if (!key_secret) {
+      const { keySecret } = getRazorpayCredentials();
+      if (!keySecret) {
         return jsonResponse(500, {
           success: false,
           error: 'Razorpay secret key not configured on server'
         });
       }
+
+      const key_secret = keySecret;
 
       const expectedSignature = crypto
         .createHmac('sha256', key_secret)
