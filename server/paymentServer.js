@@ -15,9 +15,7 @@ try {
         const [k, ...v] = trimmed.split('=');
         const key = k.trim();
         const val = v.join('=').trim().replace(/^["']|["']$/g, '');
-        if (!process.env[key]) {
-          process.env[key] = val;
-        }
+        process.env[key] = val;
       }
     }
   }
@@ -1113,13 +1111,14 @@ export async function handleApiRequest(req, res) {
 
     if (pathname === '/api/auth/register' && method === 'POST') {
       const body = await readBody();
-      const { fullName, email, emailOrUsername, password, id } = body;
+      const { fullName, name, email, emailOrUsername, password, id } = body;
       const cleanEmail = (email || emailOrUsername || '').trim().toLowerCase();
+      const cleanName = (fullName || name || '').trim();
 
       if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
         return jsonResponse(400, { success: false, error: 'Please enter a valid email address (e.g. name@example.com)' });
       }
-      if (!fullName || !fullName.trim()) {
+      if (!cleanName) {
         return jsonResponse(400, { success: false, error: 'Full name is required' });
       }
       if (!password || password.length < 4) {
@@ -1133,13 +1132,13 @@ export async function handleApiRequest(req, res) {
 
       const user = await mongoSaveUser({
         id: id || `KHAT-${Math.floor(1000 + Math.random() * 9000)}`,
-        name: fullName.trim(),
+        name: cleanName,
         email: cleanEmail,
         username: cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '_'),
         password: password,
         createdAt: new Date().toISOString()
       });
-      return jsonResponse(200, {
+      return jsonResponse(201, {
         success: true,
         user: { id: user.id, name: user.name, email: user.email, username: user.username }
       });
@@ -1207,7 +1206,7 @@ export async function handleApiRequest(req, res) {
           password: 'google_auth_oauth_managed',
           createdAt: new Date().toISOString()
         });
-        return jsonResponse(200, {
+        return jsonResponse(201, {
           success: true,
           user: { id: newUser.id, name: newUser.name, email: newUser.email, username: newUser.username }
         });
